@@ -15,6 +15,7 @@ import employeeRoutes from './routes/employee.routes.js';
 import superAdminRoutes from './routes/superadmin.routes.js';
 import filesRoutes from './routes/files.routes.js';
 import publicRoutes from './routes/public.routes.js';
+import verifyRoutes from './routes/verify.routes.js';
 import siteRoutes from './routes/site.routes.js';
 import assistantsRoutes from './routes/assistants.routes.js';
 import { razorpayWebhook } from './controllers/onlinePayments.controller.js';
@@ -62,6 +63,7 @@ export function createApp() {
   app.use('/api/super-admin', superAdminRoutes);
   app.use('/api/files', filesRoutes);
   app.use('/api/public/:code/admissions', publicRoutes);
+  app.use('/api/public/:code/verify', verifyRoutes);
   app.use('/api/site', siteRoutes);
   app.use('/api/assistants', assistantsRoutes);
 
