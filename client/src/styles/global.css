@@ -1570,3 +1570,29 @@ a.banner__next:hover { text-decoration: underline; }
 .mini-table th { color: var(--muted); font-weight: 600; font-size: 12px; }
 .share-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow: auto; }
 .share-list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; }
+
+/* ---- Exam forms (Phase 5) ---- */
+.exf-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.exf-card { display: block; padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); text-decoration: none; min-height: 44px; }
+.exf-card:hover { border-color: var(--brand-100); background: var(--brand-50); }
+.exf-card__top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.exf-card p { margin: 6px 0 10px; font-size: 13px; }
+.exf-card__nums { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); }
+.exf-card__nums b { color: var(--text); }
+.exf-rules { margin: 10px 0 12px; font-size: 13px; }
+.exf-reason { font-size: 12px; margin-top: 2px; }
+.exf-search { max-width: 320px; flex: 1 1 220px; }
+.exf-pick { display: grid; gap: 6px; margin: 4px 0 12px; }
+.exf-pick__item { display: flex; gap: 10px; align-items: center; padding: 10px 12px; min-height: 44px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
+.exf-pick__item.is-on { border-color: var(--brand); background: var(--brand-50); }
+.exf-subjects { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.exf-subjects label { display: flex; align-items: center; gap: 8px; padding: 8px 12px; min-height: 44px; border: 1px solid var(--border); border-radius: 999px; font-size: 14px; cursor: pointer; }
+.exf-subjects label.is-on { border-color: var(--brand); background: var(--brand-50); }
+.verify { max-width: 440px; margin: 48px auto; padding: 0 16px; }
+.verify__card { border: 1px solid var(--border); border-radius: 16px; padding: 24px; background: var(--surface); text-align: center; }
+.verify__mark { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 12px; color: #fff; }
+.verify__mark--ok { background: var(--success); }
+.verify__mark--bad { background: var(--danger); }
+.verify dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; text-align: left; margin: 16px 0 0; }
+.verify dt { color: var(--muted); font-size: 13px; }
+.verify dd { margin: 0; font-weight: 600; }

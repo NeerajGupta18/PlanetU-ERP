@@ -85,6 +85,26 @@ export const HELP = [
     ],
   },
   {
+    id: 'exam-forms', who: ['admin', 'area:exams'], title: 'Collect exam forms and exam fees', module: 'exams', to: '/admin/exam-forms',
+    steps: [
+      'Open Exam cell, then Exam forms, and choose "Open exam forms". Give the exam a name, tick the classes, and choose who runs the exam: HSC Board, the university, or the college.',
+      'Set the dates and the exam fee (and a late fee if you want one). Set the minimum attendance and whether other fees must be paid first.',
+      'Students fill the form on their phone from "Exam form". Or choose "Fill for the whole class": everyone eligible gets a form, and anyone not eligible is listed with the reason.',
+      'The exam fee goes into each student\'s fees, so it is paid at the fee counter or online. Then choose "Approve" for the forms that are paid.',
+      'HSC Board or university exam: choose "Download the list" and upload it on their portal. The board or university gives the hall tickets.',
+      'College exam: approved students get a seat number. Choose "Print hall tickets" (two per A4 sheet). Each has a QR code that shows whether it is real.',
+    ],
+  },
+  {
+    id: 'exam-form-student', who: ['student', 'parent'], title: 'Fill the exam form and get the hall ticket', module: 'exams', to: '/student/exam-forms',
+    steps: [
+      'Open "Exam form". Tick your subjects and choose "Submit exam form".',
+      'If it says you cannot fill it yet, the reason is shown (attendance or fees due). Speak to the exam cell.',
+      'Pay the exam fee on the Fees page or at the fee counter. The exam cell approves your form after that.',
+      'For college exams, "Download hall ticket" appears once the form is approved.',
+    ],
+  },
+  {
     id: 'category-rules', who: ['admin', 'area:fees'], title: 'Freeship, scholarships and category concessions', module: 'fees', to: '/admin/fees?tab=rules',
     steps: [
       'Open Fees, then Category rules. Add one rule per category and fee head, for example SC, Tuition, 100%, the government pays, "Post-matric freeship (MahaDBT)".',

@@ -65,7 +65,7 @@ function DashboardView({ d, loading, reload }) {
         label="Quick actions"
         items={[
           showFees && { title: 'Pay fees', to: '/student/fees', icon: Wallet, tone: d.fees.outstanding > 0 ? 'warn' : 'good', line: d.fees.outstanding > 0 ? `${inr0(d.fees.outstanding)} to pay` : 'All paid' },
-          hasModule('exams') && { title: 'Exams and results', to: '/student/results', icon: GraduationCap, line: examIn !== null ? `Next exam in ${plural(examIn, 'day')}` : 'Marks and report cards' },
+          hasModule('exams') && { title: 'Exam form', to: '/student/exam-forms', icon: GraduationCap, line: examIn !== null ? `Next exam in ${plural(examIn, 'day')}` : 'Form, exam fee and hall ticket' },
           hasModule('id_cards') && { title: 'My ID card', href: '/api/student/id-card.pdf', icon: IdCard, line: 'Download to print or show' },
           { title: 'My admission', to: '/student/profile', icon: UserRound, line: 'Details and documents' },
         ]}

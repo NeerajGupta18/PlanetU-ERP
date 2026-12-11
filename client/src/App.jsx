@@ -29,6 +29,10 @@ const EmployeeDashboard = lazy(() => import('./pages/employee/Dashboard.jsx'));
 const EmployeeAttendance = lazy(() => import('./pages/employee/Attendance.jsx'));
 const AdminAttendance = lazy(() => import('./pages/admin/Attendance.jsx'));
 const AdminExams = lazy(() => import('./pages/admin/Exams.jsx'));
+const AdminExamForms = lazy(() => import('./pages/admin/ExamForms.jsx'));
+const AdminExamFormRound = lazy(() => import('./pages/admin/ExamForms.jsx').then((m) => ({ default: m.ExamFormRound })));
+const StudentExamForms = lazy(() => import('./pages/student/ExamForms.jsx'));
+const Verify = lazy(() => import('./pages/public/Verify.jsx'));
 const AdminReports = lazy(() => import('./pages/admin/Reports.jsx'));
 const AdminBilling = lazy(() => import('./pages/admin/Billing.jsx'));
 const AdminExamDetail = lazy(() => import('./pages/admin/ExamDetail.jsx'));
@@ -139,6 +143,7 @@ export default function App() {
       <Route element={<ProtectedRoute />}><Route path="/consent" element={<Consent />} /></Route>
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/install" element={<Install />} />
+      <Route path="/verify/:code/:kind/:token" element={<Verify />} />
 
       {/* Public admissions (no sign-in) */}
       <Route path="/apply/:code" element={<Apply />} />
@@ -177,7 +182,7 @@ export default function App() {
           <Route element={<ModuleGate module="transport" />}><Route path="transport" element={<StudentTransport />} /></Route>
           <Route element={<ModuleGate module="timetable" />}><Route path="timetable" element={<StudentTimetable />} /></Route>
           <Route element={<ModuleGate module="attendance" />}><Route path="attendance" element={<StudentAttendance />} /></Route>
-          <Route element={<ModuleGate module="exams" />}><Route path="results" element={<StudentResults />} /></Route>
+          <Route element={<ModuleGate module="exams" />}><Route path="results" element={<StudentResults />} /><Route path="exam-forms" element={<StudentExamForms />} /></Route>
           <Route element={<ModuleGate module="learning" />}>
             <Route path="learning" element={<StudentLearning />} />
             <Route path="learning/:enrollmentId" element={<StudentLearningCourse />} />
@@ -248,6 +253,8 @@ export default function App() {
           </Route>
           <Route element={<ModuleGate module="exams" />}>
             <Route path="exams" element={<AdminExams />} />
+            <Route path="exam-forms" element={<AdminExamForms />} />
+            <Route path="exam-forms/:id" element={<AdminExamFormRound />} />
             <Route path="exams/:id" element={<AdminExamDetail />} />
             <Route path="exams/:id/marks/:paperId" element={<EnterMarks role="admin" />} />
           </Route>

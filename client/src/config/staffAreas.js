@@ -4,7 +4,7 @@
  */
 const AREA_OF = {
   dashboard: 'dashboard', approvals: 'approvals', admissions: 'admissions', students: 'students', 'id-cards': 'students', certificates: 'certificates',
-  courses: 'academics', timetable: 'academics', calendar: 'academics', attendance: 'attendance', exams: 'exams',
+  courses: 'academics', timetable: 'academics', calendar: 'academics', attendance: 'attendance', exams: 'exams', 'exam-forms': 'exams',
   assignments: 'coursework', quizzes: 'coursework', learning: 'coursework', fees: 'fees', payroll: 'payroll',
   employees: 'staff', departments: 'staff', leave: 'leave', library: 'library', assets: 'assets', hostel: 'hostel',
   transport: 'transport', visitors: 'visitors', placement: 'placement', notices: 'notices', grievances: 'helpdesk', feedback: 'helpdesk',
