@@ -57,7 +57,7 @@ export const HELP = [
     id: 'setup', who: ['admin'], title: 'Set up your institute (first day)', to: '/admin/setup',
     steps: [
       'Open "Set up your institute" (under Settings). The bar at the top shows how far you are. Your work is saved at every step.',
-      'Go through the seven steps: profile and logo, academic year, classes and divisions, subjects and teachers, fee heads and plans, import students and staff, invite people.',
+      'Go through the five steps: your college (details, logo, academic year), what you run (junior or degree, exam body, aided or unaided), classes with subject groups and seats (the Pune template fills these), fee plans, and people (import students and staff, then send logins).',
       'To import, download the Template, fill it in Excel or Google Sheets, save it as CSV and upload it. "Check before import" shows each bad row and how to fix it. Nothing is saved until you confirm.',
       'Want to try things first? Turn on Sample data: it adds one made-up class you can remove later with one click.',
       'When every step is done, choose "Build the timetable". Teachers then see their lectures each day.',
@@ -357,7 +357,7 @@ export const HELP = [
     steps: [
       'The dashboard opens with the figures across every institute, in counts only, and the Client health board: one row per institute with a green, amber or red flag and the reason.',
       'Red means suspended, an overdue invoice or two weeks with no activity. Amber means a quiet week, setup stuck, a check-in due or close to the assistant limit. The dashboard also shows money received and demo requests.',
-      'Open Institutes. The Setup column shows how far each new client is in its seven setup steps, and when its 30, 60 or 90-day check-in is due.',
+      'Open Institutes. The Setup column shows how far each new client is in its five setup steps, and when its 30, 60 or 90-day check-in is due.',
       'Help the one furthest behind first. Open Billing for plans, invoices and payments, and Demo requests for people who asked for a demo.',
     ],
   },

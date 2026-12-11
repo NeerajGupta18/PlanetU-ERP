@@ -46,7 +46,7 @@ function SetupProgress({ rows }) {
   const list = rows.filter((i) => i.setup);
   return (
     <Card title="Setup progress" icon={ListChecks}>
-      {list.length === 0 ? <EmptyState compact title="Nothing to show" hint="Each institute's seven setup steps show here." /> : (
+      {list.length === 0 ? <EmptyState compact title="Nothing to show" hint="Each institute's five setup steps show here." /> : (
         <ul className="setup-bars">
           {list.map((i) => (
             <li key={i.id}>
@@ -83,7 +83,7 @@ function View({ d, loading, onRefresh }) {
       <KpiGrid>
         <KpiCard label="Institutes" value={numIn(t.institutes)} to="/super-admin/institutes" meaning="All institutes, including demo ones" sub={`${t.byType.map((x) => `${x.count} ${x.key}`).join(', ')}. ${d.stats.active} active, ${d.stats.suspended} suspended, ${t.demo} demo`} />
         <KpiCard label="Students, all institutes" value={numIn(t.students)} to="/super-admin/institutes" meaning="A count only. No student's record is read here." sub={`${numIn(t.employees)} employees`} />
-        <KpiCard label="Average setup done" value={t.setupAverage === null ? null : `${t.setupAverage}%`} to="/super-admin/institutes" meaning="Average share of the seven setup steps finished" sub={`${plural(t.stuck, 'institute')} stuck for over a week`} />
+        <KpiCard label="Average setup done" value={t.setupAverage === null ? null : `${t.setupAverage}%`} to="/super-admin/institutes" meaning="Average share of the five setup steps finished" sub={`${plural(t.stuck, 'institute')} stuck for over a week`} />
         <KpiCard label="No activity in 7 days" value={numIn(t.quiet)} to="/super-admin/institutes" meaning="Nobody at the institute did anything recorded for 7 days" />
         <KpiCard label="Check-ins due" value={numIn(t.checksDue)} to="/super-admin/institutes" meaning="Institutes at their 30, 60 or 90-day check-in this week" />
         <KpiCard label="Demo requests" value={numIn(o.demoRequests.new)} to="/super-admin/demo-requests" meaning="New requests from the front page" sub={`new. ${numIn(o.messagesWaiting)} chat ${o.messagesWaiting === 1 ? 'message' : 'messages'} waiting`} />

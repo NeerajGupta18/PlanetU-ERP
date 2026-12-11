@@ -4,7 +4,7 @@ import { processSteps } from '../../../config/processes.js';
 import { SWATCHES, brandVars, whiteContrast } from '../../../lib/brandTheme.js';
 import { Laptop, MOTION_OK, Phone, Shot, useMedia } from './parts.jsx';
 
-/* ---------- Set up in about 30 minutes: the wizard's own seven steps, played one after another ---------- */
+/* ---------- Set up in about 30 minutes: the wizard's own five steps, played one after another ---------- */
 const SETUP_HINTS = {
   profile: "Your institute's name, address, logo and colour.",
   year: 'The dates of the academic year.',
@@ -36,7 +36,7 @@ export function SetupSteps() {
     return () => clearInterval(t);
   }, [playing, steps.length]);
 
-  // Without motion the list is simply all seven steps, done
+  // Without motion the list is simply all five steps, done
   const at = motion ? step : steps.length;
   const pct = Math.round((at / steps.length) * 100);
   return (
@@ -62,7 +62,7 @@ export function SetupSteps() {
           ))}
         </ol>
       </div>
-      <Laptop className="lp-setup__shot"><Shot name="setup" alt="The setup page: seven steps done and the profile and logo form" /></Laptop>
+      <Laptop className="lp-setup__shot"><Shot name="setup" alt="The setup page: five steps done and the college details form" /></Laptop>
     </div>
   );
 }

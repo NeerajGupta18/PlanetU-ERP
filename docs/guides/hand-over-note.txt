@@ -14,7 +14,7 @@ Where things are
 - Inside the app, every role has "How to use" in its menu with short steps.
 
 What is ready
-- Institute setup in seven steps, with templates for students and staff and a check before import.
+- Institute setup in five steps, with Pune junior and degree college templates, with templates for students and staff and a check before import.
 - Vendor view of each client's setup progress and 30, 60 and 90-day check-ins.
 - Admissions board from enquiry to enrolled. Enrolling creates the student, login, ID card and parent invite.
 - Fee cycle: plans, dues, late fees, reminders with a ready WhatsApp message, collection, receipt with the logo, day-end summary.
