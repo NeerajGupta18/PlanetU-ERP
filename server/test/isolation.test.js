@@ -308,7 +308,11 @@ describe('Vendor console: provisioning and configuration', () => {
     tempPassword = r.body.admin.temporaryPassword;
     assert.ok(tempPassword.length >= 10);
     assert.equal(r.body.tenant.terminology.course, 'Class'); // school preset applied
-    assert.ok(r.body.tenant.modules.includes('timetable'));
+    // PlanetU College: a new institute starts with the core pack only; add-ons are switched on later by the vendor
+    for (const m of ['admissions', 'students', 'fees', 'exams', 'id_cards', 'parent_portal']) {
+      assert.ok(r.body.tenant.modules.includes(m), `${m} is in the core pack`);
+    }
+    for (const m of ['timetable', 'library', 'hostel', 'payroll']) assert.ok(!r.body.tenant.modules.includes(m), `${m} is an add-on`);
   });
 
   it('rejects a duplicate institute code and bad input', async () => {

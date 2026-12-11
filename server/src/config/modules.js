@@ -44,13 +44,20 @@ export const MODULES = [
 export const MODULE_KEYS = MODULES.map((m) => m.key);
 export const CORE_MODULES = MODULES.filter((m) => m.core).map((m) => m.key);
 
+/**
+ * PlanetU College: a NEW school, college or university starts with the five jobs every office runs
+ * (admission, student records, fees, exams, ID cards) plus the parent portal. Everything else is an add-on the
+ * vendor switches on per client. Existing institutes keep whatever they already have.
+ */
+export const CORE_PACK = ['admissions', 'students', 'fees', 'exams', 'id_cards', 'parent_portal'];
+
 const base = ['calendar', 'timetable', 'admissions', 'students', 'id_cards', 'fees', 'attendance', 'exams', 'learning', 'quizzes',
   'library', 'assets', 'leave', 'payroll', 'notices', 'certificates', 'grievance', 'visitors', 'assignments'];
 
 export const PRESETS = {
   school: {
     label: 'School',
-    modules: [...CORE_MODULES, ...base, 'transport', 'parent_portal'],
+    modules: [...CORE_MODULES, ...CORE_PACK],
     terminology: {
       institute: 'School', student: 'Student', students: 'Students', course: 'Class', courses: 'Classes',
       semester: 'Term', department: 'Department', departments: 'Departments', employee: 'Teacher', employees: 'Teachers',
@@ -59,7 +66,7 @@ export const PRESETS = {
   },
   college: {
     label: 'College',
-    modules: [...CORE_MODULES, ...base, 'hostel', 'transport', 'placement', 'parent_portal'],
+    modules: [...CORE_MODULES, ...CORE_PACK],
     terminology: {
       institute: 'College', student: 'Student', students: 'Students', course: 'Course', courses: 'Courses',
       semester: 'Semester', department: 'Department', departments: 'Departments', employee: 'Faculty', employees: 'Faculty',
@@ -68,7 +75,7 @@ export const PRESETS = {
   },
   university: {
     label: 'University',
-    modules: [...CORE_MODULES, ...base, 'hostel', 'transport', 'placement', 'parent_portal'],
+    modules: [...CORE_MODULES, ...CORE_PACK],
     terminology: {
       institute: 'University', student: 'Student', students: 'Students', course: 'Programme', courses: 'Programmes',
       semester: 'Semester', department: 'School / Department', departments: 'Schools / Departments',
@@ -88,6 +95,13 @@ export const PRESETS = {
 };
 
 export const TENANT_TYPES = Object.keys(PRESETS);
+
+/** The demo institutes switch every module on, so a demo can show any add-on (and the tests cover them all). */
+export const DEMO_MODULES = {
+  school: [...CORE_MODULES, ...base, 'transport', 'parent_portal'],
+  college: [...CORE_MODULES, ...base, 'hostel', 'transport', 'placement', 'parent_portal'],
+  university: [...CORE_MODULES, ...base, 'hostel', 'transport', 'placement', 'parent_portal'],
+};
 
 /** Core modules can never be switched off; unknown keys are dropped. */
 export const normaliseModules = (list) => [...new Set([...CORE_MODULES, ...(list || []).filter((k) => MODULE_KEYS.includes(k))])];
