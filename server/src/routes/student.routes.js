@@ -83,6 +83,7 @@ router.get('/id-card.pdf', requireModule('id_cards'), student.idCard);
 router.get('/fees', requireModule('fees'), fees.myFees);
 router.get('/fees/payments', requireModule('fees'), online.myPayments);
 router.get('/fees/payments/:id/receipt.pdf', requireModule('fees'), fees.myReceipt);
+router.get('/fees/no-dues.pdf', requireModule('fees'), fees.myNoDues);
 router.get('/fees/online/config', requireModule('fees'), online.config);
 router.post('/fees/online/orders', requireModule('fees'), orderLimiter, online.createOrder);
 router.post('/fees/online/verify', requireModule('fees'), online.verify);

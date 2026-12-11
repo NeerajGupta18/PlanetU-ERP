@@ -130,7 +130,17 @@ export function StructureStep({ w, onDone, byHand }) {
     setErr(null); setBusy(true);
     try {
       const classes = []; const groups = [];
-      for (const [key, v] of Object.entries(seats)) { const [kind, id] = key.split(':'); (kind === 'c' ? classes : groups).push({ id, seats: v === '' ? null : Number(v) }); }
+      const byGroup = new Map();
+      for (const [key, v] of Object.entries(seats)) {
+        const [kind, id] = key.split(':');
+        if (kind === 'c') classes.push({ id, seats: v === '' ? null : Number(v) });
+        else {
+          const g = byGroup.get(id) || { id };
+          if (kind === 'g') g.seats = v === '' ? null : Number(v); else g.extraFee = v === '' ? 0 : Number(v);
+          byGroup.set(id, g);
+        }
+      }
+      groups.push(...byGroup.values());
       await api.put('/admin/setup/seats', { classes, groups });
       setSeats({}); reload(); toast.success('Seats saved.');
     } catch (ex) { setErr(ex); } finally { setBusy(false); }
@@ -206,6 +216,13 @@ export function StructureStep({ w, onDone, byHand }) {
                           <div className="structure__name"><span>{g.name}</span></div>
                           {KIND[g.kind] && <Badge tone={KIND[g.kind][1]}>{KIND[g.kind][0]}</Badge>}
                           <label className="structure__seats"><span>Seats</span>{seatInput(`g:${g.id}`, g.seats, `Seats in ${g.name}, ${c.name}`)}</label>
+                          <label className="structure__seats"><span>Extra fee ₹</span>
+                            <input
+                              className="input input--seats" type="number" min={0} inputMode="numeric" aria-label={`Extra fee for ${g.name}, ${c.name}`}
+                              value={seats[`f:${g.id}`] ?? (g.extraFee || '')} placeholder="0"
+                              onChange={(e) => setSeats((x) => ({ ...x, [`f:${g.id}`]: e.target.value }))}
+                            />
+                          </label>
                         </li>
                       ))}
                     </ul>

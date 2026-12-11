@@ -13,6 +13,8 @@ import StepBar from '../../components/ui/StepBar.jsx';
 import { useDialogs } from '../../components/ui/Dialogs.jsx';
 import ShareMessage from '../../components/ui/ShareMessage.jsx';
 import { feeItemBadge } from '../../utils/fees.js';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { CancelReceiptModal, CancelledReceipts, CategoryRules, GovernmentShares } from '../../components/fees/CollegeFees.jsx';
 import { fmtDate, todayISO } from '../../utils/dates.js';
 
 const inr0 = (n) => `₹${Math.round(Number(n)).toLocaleString('en-IN')}`;
@@ -20,7 +22,8 @@ const inr = (n) => `₹${Number(n).toLocaleString('en-IN', { minimumFractionDigi
 const METHODS = [['cash', 'Cash'], ['cheque', 'Cheque'], ['bank_transfer', 'Bank transfer'], ['upi', 'UPI'], ['card', 'Card'], ['online', 'Online']];
 const TABS = [
   { id: 'overview', label: 'Overview' }, { id: 'students', label: 'Collect' }, { id: 'remind', label: 'Remind' }, { id: 'dayend', label: 'Day-end' },
-  { id: 'structures', label: 'Fee plans' }, { id: 'payments', label: 'All payments' }, { id: 'online', label: 'Online payments' },
+  { id: 'structures', label: 'Fee plans' }, { id: 'rules', label: 'Category rules' }, { id: 'government', label: 'Government share' },
+  { id: 'payments', label: 'All payments' }, { id: 'online', label: 'Online payments' },
 ];
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -95,6 +98,8 @@ export default function Fees() {
             </DataBoundary>
           </>
         )}
+        {tab === 'rules' && <CategoryRules />}
+        {tab === 'government' && <GovernmentShares />}
         {tab === 'payments' && <AllPayments />}
         {tab === 'online' && <OnlinePayments />}
       </Card>
@@ -343,6 +348,9 @@ function StudentLedgerDetail({ student, onBack, onChanged }) {
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <button type="button" className="btn btn--primary btn--sm" onClick={() => setPaying(true)} disabled={fees.data.summary.outstanding <= 0}><Banknote size={13} /> Record payment</button>
               <button type="button" className="btn btn--outline btn--sm" onClick={() => setAddingItem(true)}><Plus size={13} /> Add charge</button>
+              {fees.data.summary.total > 0 && fees.data.summary.outstanding <= 0 && (
+                <a className="btn btn--outline btn--sm" href={`/api/admin/fees/students/${student.id}/no-dues.pdf`} target="_blank" rel="noreferrer"><FileText size={13} /> No-dues certificate</a>
+              )}
               <button type="button" className="btn btn--outline btn--sm" onClick={onBack}>Change student</button>
             </div>
           </div>
@@ -351,6 +359,13 @@ function StudentLedgerDetail({ student, onBack, onChanged }) {
             <StatCard value={inr0(fees.data.summary.paid)} label="Paid" icon={Banknote} />
             <StatCard value={inr0(fees.data.summary.outstanding)} label="Outstanding" icon={Wallet} {...(fees.data.summary.outstanding > 0 ? { status: 'warn', hint: 'To collect' } : { status: 'good', hint: 'Fully paid' })} />
           </div>
+          {fees.data.government?.items?.length > 0 && (
+            <p className="wizard-note" style={{ marginTop: 0 }}>
+              Paid by the government for this student: <strong>{inr(fees.data.government.expected + fees.data.government.received)}</strong>
+              {' '}({fees.data.government.items.map((g) => `${g.label}${g.scheme ? `, ${g.scheme}` : ''}`).join('; ')}).
+              {fees.data.government.expected > 0 ? ` ${inr(fees.data.government.expected)} still expected.` : ' Received.'} Not owed by the student.
+            </p>
+          )}
           <div className="table-wrap">
             <table className="table table--stack">
               <thead><tr><th>Item</th><th>Due</th><th>Amount</th><th>Paid</th><th>Status</th><th /></tr></thead>
@@ -443,7 +458,11 @@ function PayModal({ student, items, onClose, onDone }) {
 }
 
 function AllPayments() {
+  const { office } = useAuth();
+  const { toast } = useDialogs();
   const [search, setSearch] = useState('');
+  const [cancelling, setCancelling] = useState(null);
+  const [regKey, setRegKey] = useState(0);
   const list = useFetch(`/admin/fees/payments${search ? `?search=${encodeURIComponent(search)}` : ''}`);
   return (
     <div>
@@ -460,7 +479,11 @@ function AllPayments() {
                   <tr key={p.id}>
                     <td>{p.receiptNo}</td><td>{p.studentName} <span className="muted">({p.studentCode})</span></td>
                     <td>{inr(p.amount)}</td><td>{p.method.replace('_', ' ')}</td><td className="muted">{fmtDate(p.paidAt.slice(0, 10))}</td>
-                    <td><a className="btn btn--outline btn--sm" href={`/api/admin/fees/payments/${p.id}/receipt.pdf`} target="_blank" rel="noreferrer"><FileText size={13} /> Receipt</a></td>
+                    <td><div className="row-actions">
+                      <a className="btn btn--outline btn--sm" href={`/api/admin/fees/payments/${p.id}/receipt.pdf`} target="_blank" rel="noreferrer"><FileText size={13} /> Receipt</a>
+                      {/* Only the institute admin cancels; an online payment is refunded through the gateway */}
+                      {!office && p.method !== 'online' && <button type="button" className="btn btn--outline btn--sm" onClick={() => setCancelling(p)}>Cancel</button>}
+                    </div></td>
                   </tr>
                 ))}
               </tbody>
@@ -468,6 +491,13 @@ function AllPayments() {
           </div>
         ))}
       </DataBoundary>
+      <div style={{ marginTop: 16 }}><CancelledReceipts key={regKey} /></div>
+      {cancelling && (
+        <CancelReceiptModal
+          payment={cancelling} onClose={() => setCancelling(null)}
+          onDone={() => { toast.success(`Receipt ${cancelling.receiptNo} cancelled.`); setCancelling(null); list.reload(); setRegKey((k) => k + 1); }}
+        />
+      )}
     </div>
   );
 }

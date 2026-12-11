@@ -206,6 +206,14 @@ router.post('/fees/late-fees', fees.lateFees);
 router.get('/fees/reminders', fees.reminders);
 router.post('/fees/reminders', fees.sendReminders);
 router.get('/fees/day-end', fees.dayEnd);
+router.get('/fees/category-rules', fees.listRules);
+router.post('/fees/category-rules', fees.saveRule);
+router.delete('/fees/category-rules/:id', fees.removeRule);
+router.get('/fees/government', fees.governmentShares);
+router.post('/fees/government/received', fees.markGovernmentReceived);
+router.post('/fees/payments/:id/cancel', fees.cancelReceipt);
+router.get('/fees/cancelled', fees.cancelledReceipts);
+router.get('/fees/students/:id/no-dues.pdf', fees.noDues);
 
 router.use('/library', requireModule('library'));
 router.get('/library/books', library.listBooks);

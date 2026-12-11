@@ -516,10 +516,10 @@ export async function enroll(id, admin, options = {}) {
     );
     ({ rows: [student] } = await q(
       `insert into students (student_code, enrollment_no, name, email, phone, dob, gender, course_id, semester, batch,
-                             admission_date, status, address, guardian, photo_file_id, section, roll_no, subject_group_id)
-       values ($1, $1, $2, $3, $4, $5, $6, $7, 1, $8, current_date, 'Active', $9, $10, $11, $12, $13, $14) returning id`,
+                             admission_date, status, address, guardian, photo_file_id, section, roll_no, subject_group_id, category)
+       values ($1, $1, $2, $3, $4, $5, $6, $7, 1, $8, current_date, 'Active', $9, $10, $11, $12, $13, $14, $15) returning id`,
       [prn, app.name, app.email, app.phone, app.dob, app.gender, app.course_id, `${year} - ${year + app.years}`, app.address, app.guardian, photo?.file_id ?? null, division,
-        await nextRollNo(app.course_id, cls.code, division), app.subject_group_id],
+        await nextRollNo(app.course_id, cls.code, division), app.subject_group_id, String(app.personal?.category || '').slice(0, 20)],
     ));
   } catch (err) {
     if (err.code === '23505') throw new HttpError(409, 'A student with this PRN already exists.');

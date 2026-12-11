@@ -161,7 +161,17 @@ export async function saveSeats(admin, body = {}) {
   for (const g of groups) {
     if (!isUuid(g.id)) throw new HttpError(400, 'A subject group in the list was not found. Reload the page.');
     const n = seatValue(g.seats, 'a subject group');
-    const r = await q('update subject_groups set seats = $2 where id = $1', [g.id, n]);
+    // The group's extra fee (IT, bifocal) is optional here; leave it out to keep it as it is
+    let fee = null;
+    if (g.extraFee !== undefined && g.extraFee !== null && g.extraFee !== '') {
+      fee = Number(g.extraFee);
+      if (!Number.isFinite(fee) || fee < 0 || fee > 1000000) throw new HttpError(400, 'The extra fee of a subject group must be an amount from 0 upwards.');
+    }
+    const hasSeats = Object.prototype.hasOwnProperty.call(g, 'seats');
+    const r = await q(
+      `update subject_groups set seats = case when $4 then $2::int else seats end, extra_fee = coalesce($3, extra_fee) where id = $1`,
+      [g.id, n, fee, hasSeats],
+    );
     if (!r.rowCount) throw new HttpError(404, 'A subject group in the list was not found. Reload the page.');
   }
   await audit(admin, 'setup.seats', 'institute', null, { classes: classes.length, groups: groups.length });

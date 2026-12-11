@@ -7,6 +7,7 @@ import { notifyStudent } from './inbox.service.js';
 import { tenantInfo } from './notifications.service.js';
 import { env } from '../config/env.js';
 import { isISO } from '../utils/dates.js';
+import { applyCategoryRules, chargeGroupFee, nextReceiptNo } from './feeRules.service.js';
 
 const METHODS = ['cash', 'cheque', 'bank_transfer', 'upi', 'card', 'online'];
 const money = (n, label) => {
@@ -69,11 +70,17 @@ export async function assignStructure(structureId, studentId, admin) {
   if (n) throw new HttpError(409, 'This fee structure is already assigned to this student.');
 
   const { rows: items } = await q('select label, amount, due_date from fee_structure_items where structure_id = $1', [structureId]);
+  const ids = [];
   for (const it of items) {
-    await q('insert into student_fee_items (student_id, label, amount, due_date, source, structure_id) values ($1, $2, $3, $4, $5, $6)',
+    const { rows: [row] } = await q('insert into student_fee_items (student_id, label, amount, due_date, source, structure_id) values ($1, $2, $3, $4, $5, $6) returning id',
       [studentId, it.label, it.amount, it.due_date, 'structure', structureId]);
+    ids.push(row.id);
   }
-  await audit(admin, 'fees.assign_structure', 'student', studentId, { structureId, items: items.length });
+  // PlanetU College: the student's category rules (freeship, concessions) and their subject group's extra fee
+  const shares = await applyCategoryRules(studentId, ids);
+  const firstDue = items.map((i) => i.due_date).filter(Boolean).sort((a, b) => a - b)[0] || null;
+  const groupFee = await chargeGroupFee(studentId, firstDue);
+  await audit(admin, 'fees.assign_structure', 'student', studentId, { structureId, items: items.length, ...shares, groupFee });
   return items.length;
 }
 
@@ -104,7 +111,15 @@ export async function studentFees(studentId) {
   // A waived charge (or the waived part of a concession) is not owed, so it is left out of the total
   const total = items.filter((i) => i.status !== 'waived').reduce((a, i) => a + Number(i.amount), 0);
   const paid = items.reduce((a, i) => a + Number(i.paid), 0);
-  return { items, summary: { total, paid, outstanding: Math.round((total - paid) * 100) / 100 } };
+  // What the government pays for this student (freeship, scholarship): never owed by the student, shown so they know
+  const { rows: gov } = await q(
+    `select label, amount::float8 as amount, scheme, status from fee_government_shares where student_id = $1 order by created_at`, [studentId],
+  );
+  return {
+    items,
+    summary: { total, paid, outstanding: Math.round((total - paid) * 100) / 100 },
+    government: { items: gov, expected: gov.filter((g) => g.status === 'expected').reduce((a, g) => a + g.amount, 0), received: gov.filter((g) => g.status === 'received').reduce((a, g) => a + g.amount, 0) },
+  };
 }
 
 export async function addManualItem(studentId, body, admin) {
@@ -326,7 +341,7 @@ export async function recordPayment(body, admin) {
     if (remaining > 0.01) throw new HttpError(400, `This student only has ₹${open.reduce((a, o) => a + Number(o.balance), 0).toFixed(2)} outstanding - the payment amount is too large. Specify allocations to record an advance.`);
   }
 
-  const receiptNo = await nextNumber('receipt', { prefix: `RCPT${new Date().getFullYear()}-`, padding: 5 });
+  const receiptNo = await nextReceiptNo(studentId, nextNumber);
   const { rows: [p] } = await q(
     'insert into payments (student_id, receipt_no, amount, method, reference, note, received_by) values ($1, $2, $3, $4, $5, $6, $7) returning id',
     [studentId, receiptNo, total, method, (reference || '').trim(), (note || '').trim(), admin?.id ?? null],

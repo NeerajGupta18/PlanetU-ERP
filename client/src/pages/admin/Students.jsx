@@ -11,6 +11,7 @@ import { DataBoundary, EmptyState } from '../../components/ui/Feedback.jsx';
 import Modal from '../../components/ui/Modal.jsx';
 import { fmtDate } from '../../utils/dates.js';
 import { useDialogs } from '../../components/ui/Dialogs.jsx';
+import { CATEGORIES } from '../../components/fees/CollegeFees.jsx';
 
 const STATUS_TONE = { Active: 'green', Inactive: 'gray', Alumni: 'purple' };
 
@@ -102,7 +103,7 @@ function Detail({ id, idCards, parentPortal, onClose, onChanged }) {
   const [err, setErr] = useState(null);
   const [busy, setBusy] = useState(false);
   const s = data?.student;
-  if (s && !form) setForm({ section: s.section, semester: s.semester, phone: s.phone, bloodGroup: s.bloodGroup, status: s.status });
+  if (s && !form) setForm({ section: s.section, semester: s.semester, phone: s.phone, bloodGroup: s.bloodGroup, status: s.status, category: s.category || '' });
 
   const save = async (e) => {
     e.preventDefault();
@@ -164,6 +165,12 @@ function Detail({ id, idCards, parentPortal, onClose, onChanged }) {
                 <FormField label="Semester"><input className="input" type="number" min="1" max="20" value={form.semester} onChange={(e) => setForm((f) => ({ ...f, semester: e.target.value }))} /></FormField>
                 <FormField label="Phone"><input className="input" type="tel" value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} /></FormField>
                 <FormField label="Blood group"><input className="input" value={form.bloodGroup} onChange={(e) => setForm((f) => ({ ...f, bloodGroup: e.target.value }))} /></FormField>
+                <FormField label="Category" hint="Decides category fee rules when a fee plan is charged.">
+                  <select className="input" value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}>
+                    <option value="">Not given</option>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+                    {form.category && !CATEGORIES.includes(form.category) && <option>{form.category}</option>}
+                  </select>
+                </FormField>
                 <FormField label="Status" hint={form.status === 'Inactive' ? 'Inactive students cannot sign in.' : undefined}>
                   <select className="input" value={form.status} onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}>
                     <option>Active</option><option>Inactive</option><option>Alumni</option>
