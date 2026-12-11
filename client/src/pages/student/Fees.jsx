@@ -60,6 +60,16 @@ export default function Fees() {
               {!canPayOnline && data.summary.outstanding > 0 && (
                 <p className="note" style={{ marginTop: 0 }}>Pay at the institute's fee counter (cash, UPI, card or cheque). The receipt then appears below.</p>
               )}
+              {data.government?.items?.length > 0 && (
+                <p className="wizard-note" style={{ marginTop: 0 }}>
+                  The government pays {inr0(data.government.expected + data.government.received)} of your fees ({[...new Set(data.government.items.map((g) => g.scheme).filter(Boolean))].join(', ') || 'scholarship or freeship'}). You do not owe this part.
+                </p>
+              )}
+              {data.summary.total > 0 && data.summary.outstanding <= 0 && (
+                <p className="wizard-note wizard-note--ok" style={{ marginTop: 0 }}>
+                  All your fees are paid. <a href="/api/student/fees/no-dues.pdf" target="_blank" rel="noreferrer">Download your no-dues certificate</a>
+                </p>
+              )}
               {data.items.length === 0 ? <EmptyState compact title="No charges yet" hint="Fees show here once the institute adds them." /> : (
                 <div className="table-wrap">
                   <table className="table table--stack">

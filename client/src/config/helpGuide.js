@@ -85,6 +85,32 @@ export const HELP = [
     ],
   },
   {
+    id: 'category-rules', who: ['admin', 'area:fees'], title: 'Freeship, scholarships and category concessions', module: 'fees', to: '/admin/fees?tab=rules',
+    steps: [
+      'Open Fees, then Category rules. Add one rule per category and fee head, for example SC, Tuition, 100%, the government pays, "Post-matric freeship (MahaDBT)".',
+      'For the college\'s own concessions choose "The college lets it off", for example EWS, every head, 50%.',
+      'Rules apply when a fee plan is charged to a student, so make the rules before you charge the plan. The student\'s category comes from their admission form, or set it on their record.',
+      'The government\'s part shows under Government share. When the MahaDBT transfer arrives, tick the students and choose "Mark received" with the bank reference.',
+    ],
+  },
+  {
+    id: 'cancel-receipt', who: ['admin'], title: 'Cancel a receipt taken by mistake', module: 'fees', to: '/admin/fees?tab=payments',
+    steps: [
+      'Only the institute admin can cancel a receipt, so the person who took the money is never the one who cancels it.',
+      'Open Fees, then All payments. Choose Cancel next to the receipt, say why, and say whether the money was returned.',
+      'The money stops counting in every total and the charges are open again. The receipt stays in the cancelled register with the reason.',
+      'Receipt numbers are never given out again. Aided and unaided sections each have their own series per academic year.',
+    ],
+  },
+  {
+    id: 'no-dues', who: ['admin', 'area:fees', 'student', 'parent'], title: 'Get a no-dues certificate', module: 'fees', to: '/admin/fees?tab=students',
+    steps: [
+      'When everything a student owes is paid, open their fees and choose "No-dues certificate". It opens as a PDF to print.',
+      'Students and parents can download it themselves from their Fees page once all fees are paid.',
+      'An amount still expected from the government is mentioned on it, but it is not the student\'s due.',
+    ],
+  },
+  {
     id: 'seats-groups', who: ['admin', 'area:admissions'], title: 'Give subject groups by merit and watch the seats', module: 'admissions', to: '/admin/admissions',
     steps: [
       'In Admissions choose "Seats and groups". Each class shows seats admitted, accepted and left, and its subject groups.',
