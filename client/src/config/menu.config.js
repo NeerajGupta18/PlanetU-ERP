@@ -1,5 +1,5 @@
 import {
-  ScanLine, Rocket,
+  ScanLine, Rocket, IdCard,
   Inbox, BedDouble, Banknote, DoorOpen, Briefcase, NotebookPen, QrCode, BookOpen, BookOpenCheck, Boxes, Bus, Building2, CalendarCheck, CalendarOff, CalendarDays, CircleDollarSign, ClipboardCheck, CreditCard, FileBarChart2, FileText, LifeBuoy, Star, GraduationCap, LayoutDashboard, ListChecks, Megaphone, School, Network, Server, Settings2, Table2, UserRound, Users, Users2, Wallet,
   Sparkles,
 } from 'lucide-react';
@@ -83,12 +83,13 @@ export const MENU_TREE = {
       ],
     },
   ],
+  // The office works by desk, the way a college office actually runs (one counter per job), not by software module.
+  // Add-on modules sit together in "More modules", which starts closed. Staff roles see only the desks they are granted.
   admin: [
-    { label: 'Dashboard', to: '/admin/dashboard', icon: LayoutDashboard },
+    { label: 'Home', to: '/admin/dashboard', icon: LayoutDashboard },
     { label: 'Approvals', to: '/admin/approvals', icon: Inbox, badge: 'approvals' },
-    { label: 'Assistants', to: '/admin/assistants', icon: Sparkles },
     {
-      group: 'Students', icon: Users2, items: [
+      group: 'Admission desk', icon: ClipboardCheck, items: [
         { label: 'Admissions', to: '/admin/admissions', icon: ClipboardCheck, module: 'admissions', term: ['admission', 'Admissions'] },
         { label: 'Students', icon: Users2, term: ['students', 'Students'], sections: [
           { label: 'Students', to: '/admin/students', module: 'students', term: ['students', 'Students'] },
@@ -97,36 +98,35 @@ export const MENU_TREE = {
       ],
     },
     {
-      group: 'Academics', icon: GraduationCap, items: [
-        { label: 'Courses', to: '/admin/courses', icon: School, term: ['courses', 'Courses'] },
+      group: 'Fee counter', icon: Wallet, items: [
+        { label: 'Fees & Payments', to: '/admin/fees', icon: Wallet, module: 'fees' },
+      ],
+    },
+    {
+      group: 'Exam cell', icon: GraduationCap, items: [
+        { label: 'Exams & Results', to: '/admin/exams', icon: GraduationCap, module: 'exams' },
+      ],
+    },
+    {
+      group: 'ID card desk', icon: IdCard, items: [
+        { label: 'ID cards', to: '/admin/id-cards', icon: IdCard, module: 'id_cards' },
+      ],
+    },
+    {
+      group: 'More modules', icon: Boxes, startClosed: true, items: [
         { label: 'Timetable', to: '/admin/timetable', icon: Table2, module: 'timetable' },
         { label: 'Attendance', to: '/admin/attendance', icon: CalendarCheck, module: 'attendance' },
-        { label: 'Exams & Results', to: '/admin/exams', icon: GraduationCap, module: 'exams' },
         { label: 'Coursework', icon: NotebookPen, sections: [
           { label: 'Assignments', to: '/admin/assignments', module: 'assignments' },
           { label: 'Quizzes', to: '/admin/quizzes', module: 'quizzes' },
           { label: 'Learning', to: '/admin/learning', module: 'learning' },
         ] },
-      ],
-    },
-    {
-      group: 'Finance', icon: Wallet, items: [
-        { label: 'Fees & Payments', to: '/admin/fees', icon: Wallet, module: 'fees' },
-        { label: 'Payroll', to: '/admin/payroll', icon: Banknote, module: 'payroll' },
-      ],
-    },
-    {
-      group: 'Staff', icon: Users, items: [
-        { label: 'Employees', icon: Users, term: ['employees', 'Employees'], sections: [
-          { label: 'Employees', to: '/admin/employees', term: ['employees', 'Employees'] },
-          { label: 'Departments & Designations', to: '/admin/departments' },
-          { label: 'Staff roles', to: '/admin/staff-roles' },
+        { label: 'Notices & calendar', icon: Megaphone, sections: [
+          { label: 'Notice board', to: '/admin/notices', module: 'notices' },
+          { label: 'Calendar', to: '/admin/calendar', module: 'calendar' },
         ] },
+        { label: 'Payroll', to: '/admin/payroll', icon: Banknote, module: 'payroll' },
         { label: 'Leave', to: '/admin/leave', icon: CalendarOff, module: 'leave' },
-      ],
-    },
-    {
-      group: 'Campus', icon: Boxes, items: [
         { label: 'Library & assets', icon: BookOpen, sections: [
           { label: 'Library', to: '/admin/library', module: 'library' },
           { label: 'Assets', to: '/admin/assets', module: 'assets' },
@@ -137,20 +137,23 @@ export const MENU_TREE = {
         ] },
         { label: 'Visitors', to: '/admin/visitors', icon: DoorOpen, module: 'visitors' },
         { label: 'Placement', to: '/admin/placement', icon: Briefcase, module: 'placement' },
-      ],
-    },
-    {
-      group: 'Office', icon: Settings2, items: [
-        { label: 'Notices & calendar', icon: Megaphone, sections: [
-          { label: 'Notice board', to: '/admin/notices', module: 'notices' },
-          { label: 'Calendar', to: '/admin/calendar', module: 'calendar' },
-        ] },
         { label: 'Help desk', icon: LifeBuoy, sections: [
           { label: 'Grievances', to: '/admin/grievances', module: 'grievance' },
           { label: 'Feedback', to: '/admin/feedback', module: 'grievance' },
         ] },
-        { label: 'Reports & Exports', to: '/admin/reports', icon: FileBarChart2 },
+      ],
+    },
+    {
+      group: 'Settings', icon: Settings2, items: [
         { label: 'Set up your institute', to: '/admin/setup', icon: Rocket },
+        { label: 'Courses', to: '/admin/courses', icon: School, term: ['courses', 'Courses'] },
+        { label: 'Staff', icon: Users, term: ['employees', 'Employees'], sections: [
+          { label: 'Employees', to: '/admin/employees', term: ['employees', 'Employees'] },
+          { label: 'Departments & Designations', to: '/admin/departments' },
+          { label: 'Staff roles', to: '/admin/staff-roles' },
+        ] },
+        { label: 'Reports & Exports', to: '/admin/reports', icon: FileBarChart2 },
+        { label: 'Assistants', to: '/admin/assistants', icon: Sparkles },
         { label: 'Institute settings', to: '/admin/institute', icon: Building2 },
         { label: 'Subscription', to: '/admin/billing', icon: CreditCard },
         { label: 'How to use', to: '/admin/help', icon: BookOpenCheck },

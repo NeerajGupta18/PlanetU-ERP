@@ -4,7 +4,10 @@ import { ChevronDown, Search } from 'lucide-react';
 import { onPage } from '../../hooks/useNav.js';
 
 const STORE = 'erp.navgroups';
-const readClosed = () => { try { return JSON.parse(localStorage.getItem(STORE) || '[]'); } catch { return []; } };
+// Groups marked `startClosed` (the add-on "More modules") stay shut until the user opens them once
+const OPENED = 'erp.navgroups.opened';
+const read = (key) => { try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; } };
+const write = (key, list) => { try { localStorage.setItem(key, JSON.stringify(list)); } catch { /* storage unavailable */ } };
 
 const Link = ({ item, counts }) => {
   const Icon = item.icon;
@@ -22,7 +25,11 @@ const Link = ({ item, counts }) => {
 /** Grouped, collapsible sidebar links with a filter box. The group holding the current page is always open. */
 export default function SidebarNav({ tree, flat, counts }) {
   const { pathname } = useLocation();
-  const [closed, setClosed] = useState(readClosed);
+  const [closed, setClosed] = useState(() => {
+    const opened = read(OPENED);
+    const shut = tree.filter((e) => e.group && e.startClosed && !opened.includes(e.group)).map((e) => e.group);
+    return [...new Set([...read(STORE), ...shut])];
+  });
   const [query, setQuery] = useState('');
 
   const activeGroup = useMemo(() => flat.find((i) => onPage(pathname, i.to))?.group || null, [flat, pathname]);
@@ -36,7 +43,12 @@ export default function SidebarNav({ tree, flat, counts }) {
 
   const toggle = (g) => setClosed((c) => {
     const next = c.includes(g) ? c.filter((x) => x !== g) : [...c, g];
-    try { localStorage.setItem(STORE, JSON.stringify(next)); } catch { /* storage unavailable */ }
+    const startsClosed = tree.some((e) => e.group === g && e.startClosed);
+    if (startsClosed) {
+      const opened = read(OPENED).filter((x) => x !== g);
+      write(OPENED, next.includes(g) ? opened : [...opened, g]);
+    }
+    write(STORE, next.filter((x) => !tree.some((e) => e.group === x && e.startClosed)));
     return next;
   });
 
