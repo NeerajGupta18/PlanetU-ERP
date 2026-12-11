@@ -27,6 +27,7 @@ export const COURSE_DEPENDANTS = [
   ['learning_assignments', 'target_course_id', 'learning assignment', 'learning assignments'],
   ['notices', 'course_id', 'notice', 'notices'],
   ['feedback_forms', 'course_id', 'feedback form', 'feedback forms'],
+  ['subject_groups', 'course_id', 'subject group', 'subject groups'],
 ];
 
 const SELECT = `
