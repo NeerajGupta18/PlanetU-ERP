@@ -210,7 +210,6 @@ export const BOTTOM_NAV = {
     { label: 'Home', to: '/parent/home', icon: LayoutDashboard },
     { label: 'Attendance', to: '/student/attendance', icon: CalendarCheck, module: 'attendance' },
     { label: 'Fees', to: '/student/fees', icon: Wallet, module: 'fees' },
-    { label: 'Exam form', to: '/student/exam-forms', icon: ClipboardList, module: 'exams' },
     { label: 'Results', to: '/student/results', icon: GraduationCap, module: 'exams' },
   ],
   employee: [
