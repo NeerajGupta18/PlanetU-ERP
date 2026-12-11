@@ -54,6 +54,7 @@ router.post('/applications/recover', lookups, h.recover);
 router.get('/applications/:id', h.status);
 router.post('/applications/:id/documents', upload.single('file'), h.upload);
 router.put('/applications/:id/steps/:step', h.saveStep);
+router.put('/applications/:id/groups', h.savePrefs);
 router.post('/applications/:id/fee/order', feeOrders, h.feeOrder);
 router.post('/applications/:id/fee/verify', h.feeVerify);
 router.post('/applications/:id/submit', h.submit);

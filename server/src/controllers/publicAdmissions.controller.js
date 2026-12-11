@@ -35,6 +35,12 @@ export async function saveStep(req, res) {
   res.json({ application: await svc.saveStep(app, req.params.step, req.body || {}) });
 }
 
+/** The applicant's subject groups, first choice first. */
+export async function savePrefs(req, res) {
+  const app = await svc.loadForApplicant(req.params.id, code(req));
+  res.json({ application: await svc.applicantView(await svc.savePrefs(app, req.body?.groupIds)) });
+}
+
 export async function feeOrder(req, res) {
   const app = await svc.loadForApplicant(req.params.id, code(req));
   res.status(201).json(await svc.createFeeOrder(app));

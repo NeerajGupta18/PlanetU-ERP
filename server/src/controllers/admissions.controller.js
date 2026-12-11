@@ -4,6 +4,9 @@ import { getInstitute } from '../db/repo.js';
 import { csvCell } from '../utils/csv.js';
 import { streamTablePdf } from '../services/tablepdf.js';
 import * as svc from '../services/admissions.service.js';
+import * as desk from '../services/admissionDesk.service.js';
+import { loadBrand } from '../services/pdfBrand.js';
+import { streamAdmissionLetter } from '../services/admissionLetter.pdf.js';
 
 export const list = async (req, res) => res.json(await svc.listApplications({
   status: req.query.status, search: req.query.search, courseId: req.query.courseId, fee: req.query.fee,
@@ -25,6 +28,30 @@ export const walkIn = async (req, res) => res.status(201).json(await svc.createW
 export const uploadDocument = async (req, res) => res.status(201).json({ application: await svc.adminAttachDocument(req.params.id, req.body?.docType, req.file, req.user) });
 export const bulkDecide = async (req, res) => res.json(await svc.bulkDecide(req.body, req.user));
 export const setFee = async (req, res) => res.json({ application: await svc.setFee(req.params.id, req.body, req.user) });
+/* ---------- PlanetU College: CAP and quota lists, subject groups, seat matrix, admission letter ---------- */
+const listFile = (req) => { if (!req.file) throw new HttpError(400, 'Choose the CSV file of the allotment list.'); return req.file.buffer; };
+export const capPreview = async (req, res) => res.json(await desk.capPreview(listFile(req), { courseId: req.body?.courseId, route: req.body?.route }));
+export const capImport = async (req, res) => res.status(201).json(await desk.capImport(listFile(req), {
+  courseId: req.body?.courseId, route: req.body?.route, skipInvalid: req.body?.skipInvalid === 'true',
+}, req.user));
+export async function capTemplate(req, res) {
+  await req.tx.commit();
+  res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="allotment-list-template.csv"' });
+  res.send(desk.CAP_TEMPLATE);
+}
+export const setGroup = async (req, res) => res.json({ application: await desk.setGroup(req.params.id, req.body?.groupId || null, req.user) });
+export const setPrefs = async (req, res) => res.json({ application: await desk.setPrefs(req.params.id, req.body?.groupIds, req.user) });
+export const groups = async (req, res) => res.json({ groups: await svc.groupOptions(req.params.courseId) });
+export const allotGroups = async (req, res) => res.json(await desk.allotGroups(req.body?.courseId, req.user));
+export const seats = async (req, res) => res.json(await desk.seatMatrix());
+export async function letter(req, res) {
+  const data = await desk.letterData(req.params.id);
+  const institute = await getInstitute();
+  const brand = await loadBrand(institute);
+  await req.tx.commit(); // release the database transaction before streaming the PDF
+  streamAdmissionLetter(res, { institute, brand, letter: data });
+}
+
 export const setMerit = async (req, res) => res.json({ application: await svc.setMerit(req.params.id, req.body?.meritScore, req.user) });
 
 const COLUMNS = [

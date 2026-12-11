@@ -19,7 +19,7 @@ export const DOC_TYPES = ['photo', 'signature', 'id_proof', 'marksheet', 'other'
 export const REQUIRED_DOCS = ['photo', 'id_proof', 'marksheet'];
 const EDITABLE = ['draft', 'documents_pending'];
 
-const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
+export const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const DOC_NAME = { photo: 'passport-size photo', signature: 'signature', id_proof: 'ID proof', marksheet: 'previous marksheet', other: 'document' };
 
 async function notifyApplicant(app, template, extra = {}) {
@@ -39,7 +39,8 @@ const str = (v, max, label, required = false) => {
 /** An error the form can act on: `code` says which step of the form to send the applicant back to. */
 const stepError = (code, message) => Object.assign(new HttpError(400, message), { code });
 
-const CATEGORIES = ['', 'General', 'OBC', 'SC', 'ST', 'EWS', 'Other'];
+// The reservation categories used in Maharashtra admissions (plus the older 'General' and 'Other', kept for existing records)
+export const CATEGORIES = ['', 'Open', 'SC', 'ST', 'VJ/DT (NT-A)', 'NT-B', 'NT-C', 'NT-D', 'OBC', 'SBC', 'SEBC', 'EWS', 'General', 'Other'];
 const num = (v, label) => {
   const s = str(v, 8, label);
   if (s && !/^\d{1,3}(\.\d{1,2})?$/.test(s)) throw new HttpError(400, `${label} must be a number, like 78.5.`);
@@ -102,6 +103,7 @@ const asBody = (r) => ({
 
 /** Everything the office needs before it can look at an application. Names the step to fix. */
 function ensureComplete(a) {
+  if (String(a.email || '').endsWith('.invalid')) throw stepError('STEP_COURSE', 'Enter your email address (step 1), so the college can reach you.');
   if (!String(a.phone || '').trim()) throw stepError('STEP_COURSE', 'Enter a mobile number (step 1).');
   if (!a.dob) throw stepError('STEP_PERSONAL', 'Enter the date of birth (step 2).');
   if (!String(a.address || '').trim()) throw stepError('STEP_PERSONAL', 'Enter the address (step 2).');
@@ -229,7 +231,39 @@ export async function applicantView(app) {
     },
     fee: { amount: Number(app.fee_amount), status: app.fee_status, paidAt: app.fee_paid_at, reference: app.fee_status === 'paid' ? app.fee_reference : '' },
     paymentsOnline: env.RAZORPAY_ENABLED,
+    route: app.route, capRef: app.cap_ref,
+    // The subject groups of the class, so the applicant can list them in order of choice
+    groups: await groupOptions(app.course_id), groupPrefs: app.group_prefs || [],
+    subjectGroup: app.subject_group_id ? (await q('select name from subject_groups where id = $1', [app.subject_group_id])).rows[0]?.name ?? null : null,
   };
+}
+
+/** A class's subject groups with the seats still free (null = no limit of its own). */
+export async function groupOptions(courseId) {
+  const { rows } = await q(
+    `select g.id, g.name, g.kind, g.subjects, g.seats,
+            (select count(*)::int from applications a where a.subject_group_id = g.id and a.status <> 'rejected' and a.student_id is null)
+            + (select count(*)::int from students s where s.subject_group_id = g.id and s.status = 'Active') as taken
+     from subject_groups g where g.course_id = $1 order by g.sort, lower(g.name)`, [courseId],
+  );
+  return rows.map((g) => ({ ...g, left: g.seats === null ? null : Math.max(0, g.seats - g.taken) }));
+}
+
+/** The applicant's (or the office's) subject groups in order of choice: groups of the application's own class only. */
+export async function savePrefs(app, groupIds, { office = false } = {}) {
+  if (!office && !EDITABLE.includes(app.status)) throw new HttpError(409, 'This application can no longer be changed.');
+  if (app.subject_group_id) throw new HttpError(409, 'A subject group is already allotted. The office can change it.');
+  if (!Array.isArray(groupIds)) throw new HttpError(400, 'Send the subject groups as a list, first choice first.');
+  const ids = [...new Set(groupIds.filter(Boolean))];
+  if (ids.length > 6) throw new HttpError(400, 'Choose at most 6 subject groups.');
+  if (ids.some((x) => !isUuid(x))) throw new HttpError(400, 'Choose subject groups from the list.');
+  if (ids.length) {
+    const { rows } = await q('select id from subject_groups where course_id = $1 and id = any($2::uuid[])', [app.course_id, ids]);
+    if (rows.length !== ids.length) throw new HttpError(400, 'Choose subject groups of the class you applied for.');
+  }
+  await q('update applications set group_prefs = $2 where id = $1', [app.id, ids]);
+  const { rows: [fresh] } = await q('select * from applications where id = $1', [app.id]);
+  return fresh;
 }
 
 export async function attachDocument(app, docType, file) {
@@ -345,7 +379,8 @@ const APP_SELECT = `
          a.previous_education as "previousEducation", a.personal, a.entrance, a.status, a.submitted_at as "submittedAt", a.decided_at as "decidedAt",
          a.decision_note as "decisionNote", a.student_id as "studentId", a.created_at as "createdAt",
          a.source, a.fee_amount as "feeAmount", a.fee_status as "feeStatus", a.fee_paid_at as "feePaidAt", a.fee_reference as "feeReference",
-         a.merit_score as "meritScore",
+         a.merit_score as "meritScore", a.route, a.cap_ref as "capRef", a.group_prefs as "groupPrefs",
+         a.subject_group_id as "subjectGroupId", (select g.name from subject_groups g where g.id = a.subject_group_id) as "subjectGroup",
          c.name as course, a.course_id as "courseId",
          (select count(*) from application_documents d where d.application_id = a.id)::int as "documentCount"
   from applications a join courses c on c.id = a.course_id`;
@@ -462,6 +497,12 @@ export async function enroll(id, admin, options = {}) {
   const division = String(options.division || '').trim();
   if (division && !divisions.includes(division)) throw new HttpError(400, `Choose a division from the list (${divisions.join(', ')}).`);
   if (!division && divisions.length) throw new HttpError(400, `Choose the division the student joins (${divisions.join(', ')}).`);
+  // A class with a seat limit (setup step 3) cannot take more students than its seats
+  const { rows: [cls] } = await q(
+    `select c.seats, c.code, (select count(*)::int from students s where s.course_id = c.id and s.status = 'Active') as filled
+     from courses c where c.id = $1`, [app.course_id],
+  );
+  if (cls.seats !== null && cls.filled >= cls.seats) throw new HttpError(409, `${cls.code} is full: all ${cls.seats} seats are taken. Raise the seats in Setup if the class has room.`);
   const pay = options.payment && Number(options.payment.amount) > 0 ? options.payment : null;
   if (pay && !PAY_METHODS.includes(pay.method)) throw new HttpError(400, 'Choose how the fee was paid: cash, cheque, bank transfer, UPI or card.');
 
@@ -475,9 +516,10 @@ export async function enroll(id, admin, options = {}) {
     );
     ({ rows: [student] } = await q(
       `insert into students (student_code, enrollment_no, name, email, phone, dob, gender, course_id, semester, batch,
-                             admission_date, status, address, guardian, photo_file_id, section)
-       values ($1, $1, $2, $3, $4, $5, $6, $7, 1, $8, current_date, 'Active', $9, $10, $11, $12) returning id`,
-      [prn, app.name, app.email, app.phone, app.dob, app.gender, app.course_id, `${year} - ${year + app.years}`, app.address, app.guardian, photo?.file_id ?? null, division],
+                             admission_date, status, address, guardian, photo_file_id, section, roll_no, subject_group_id)
+       values ($1, $1, $2, $3, $4, $5, $6, $7, 1, $8, current_date, 'Active', $9, $10, $11, $12, $13, $14) returning id`,
+      [prn, app.name, app.email, app.phone, app.dob, app.gender, app.course_id, `${year} - ${year + app.years}`, app.address, app.guardian, photo?.file_id ?? null, division,
+        await nextRollNo(app.course_id, cls.code, division), app.subject_group_id],
     ));
   } catch (err) {
     if (err.code === '23505') throw new HttpError(409, 'A student with this PRN already exists.');
@@ -542,6 +584,19 @@ export async function enroll(id, admin, options = {}) {
   };
 }
 
+/**
+ * The next roll number in a class (and division): CODE-DIV-NNN, one more than the highest number already used there,
+ * so a student who leaves never causes a repeat.
+ */
+async function nextRollNo(courseId, code, division) {
+  const prefix = `${code}${division ? `-${division}` : ''}-`;
+  const { rows: [r] } = await q(
+    `select coalesce(max(nullif(regexp_replace(substr(roll_no, length($2) + 1), '\\D', '', 'g'), '')::int), 0) + 1 as n
+     from students where course_id = $1 and roll_no like $2 || '%'`, [courseId, prefix],
+  );
+  return `${prefix}${String(r.n).padStart(3, '0')}`;
+}
+
 /* ---------------- the board: every application by the step it has reached ---------------- */
 
 export const BOARD_STAGES = ['enquiry', 'application', 'documents', 'decision', 'offer', 'fee', 'enrolled'];
@@ -590,13 +645,16 @@ const inviteMessage = (info, { name, applicationNo, accessCode }) => (
 );
 
 /** Issues a fresh access code for a started application and emails the applicant the link to fill it in. */
-async function inviteToApply(app, course) {
+export async function inviteToApply(app, course, { email = true } = {}) {
   const info = await tenantInfo();
   const accessCode = crypto.randomBytes(12).toString('base64url');
   await q('update applications set access_hash = $1 where id = $2', [sha(accessCode), app.id]);
-  await queueEmail(app.email, 'applicationInvite', {
-    institute: info.name, name: app.name, applicationNo: app.application_no, accessCode, course, statusUrl: `${env.APP_URL}/apply/${info.code}/status`,
-  });
+  // A student on a CAP list with only a mobile number gets the link by WhatsApp from the desk instead
+  if (email && !String(app.email).endsWith('.invalid')) {
+    await queueEmail(app.email, 'applicationInvite', {
+      institute: info.name, name: app.name, applicationNo: app.application_no, accessCode, course, statusUrl: `${env.APP_URL}/apply/${info.code}/status`,
+    });
+  }
   const message = inviteMessage(info, { name: app.name, applicationNo: app.application_no, accessCode });
   const wa = fees.whatsappNumber(app.phone);
   return { accessCode, message, whatsapp: wa ? `https://wa.me/${wa}?text=${encodeURIComponent(message)}` : null };
