@@ -343,7 +343,7 @@ router.delete('/staff-roles/:employeeId/:role', staff.revoke);
 router.get('/approvals', inbox.approvalsList);
 router.get('/setup-status', inbox.setup);
 
-// The seven-step setup wizard (institute admin only: no staff role grants "setup")
+// The five-step setup wizard (institute admin only: no staff role grants "setup")
 router.get('/setup', setup.wizard);
 router.put('/setup/brand', setup.saveBrand);
 router.post('/setup/logo', logoUpload, setup.saveLogo);
@@ -355,6 +355,11 @@ router.delete('/setup/subjects/:subjectId', setup.removeSubject);
 router.post('/setup/teachers', setup.addTeacher);
 router.post('/setup/invite', setup.invite);
 router.put('/setup/sample-data', setup.sampleData);
+router.put('/setup/college', setup.saveCollege);
+router.get('/setup/structure', setup.structure);
+router.post('/setup/template', setup.applyTemplate);
+router.put('/setup/seats', setup.saveSeats);
+router.delete('/setup/classes/:id', setup.removeClass);
 router.get('/setup/staff-import/template.csv', setup.staffTemplate);
 router.post('/setup/staff-import/preview', csvUpload, setup.staffPreview);
 router.post('/setup/staff-import', csvUpload, setup.staffCommit);
