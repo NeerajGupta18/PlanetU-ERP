@@ -439,13 +439,17 @@ export async function startAttempt(studentId, quizId) {
   const optionOrders = {};
   for (const x of questions) if (z.shuffle && (x.kind === 'single' || x.kind === 'multiple')) optionOrders[x.id] = g.seededShuffle(x.options.map((_, i) => i), `${id}:${x.id}`);
   const deadline = new Date(Math.min(Date.now() + z.durationMinutes * 60000, z.closeAt ? new Date(z.closeAt).getTime() : Infinity));
+  // A savepoint keeps the request's transaction usable when two starts race on the unique key
+  await q('savepoint quiz_start');
   try {
     await q(
       `insert into quiz_attempts (id, quiz_id, student_id, attempt_no, deadline_at, question_order, option_orders)
        values ($1,$2,$3,$4,$5,$6,$7)`,
       [id, quizId, studentId, (attempts[attempts.length - 1]?.attemptNo || 0) + 1, deadline.toISOString(), JSON.stringify(order), JSON.stringify(optionOrders)],
     );
+    await q('release savepoint quiz_start');
   } catch (e) {
+    await q('rollback to savepoint quiz_start');
     if (e.code === '23505') { // two requests at once: the second simply resumes the first
       const again = (await attemptsOf(quizId, studentId)).find((a) => a.status === 'in_progress');
       if (again) return attemptView(z, again, questions);

@@ -2,7 +2,33 @@
 
 Multi-tenant Campus ERP (schools, colleges, universities) built by Neeraj for PlanetU Technovision.
 Repo: github.com/NeerajGupta18/planetu-erp. Live: https://planetu-erp.onrender.com (Render free plan, auto-deploys from `main`).
-Current plan document: https://claude.ai/artifact/PTmh1RaUbUL4TnYS7Fjpd8 (3-day showcase website and AI agents plan).
+Current plan document: https://claude.ai/artifact/9czsU7QrdmQQ4TN2itfXp6 ("PlanetU College ERP: Final Plan"). Earlier plans (Days 1 to 13) are done and kept below for history.
+
+## CURRENT PLAN: PlanetU College (Phases 0 to 6) - this section overrides anything older below
+Goal: a simple, ready-to-sell product for Pune and Maharashtra colleges, led by junior colleges (11th and 12th: Science, Commerce, Arts) and also degree colleges. Four jobs done extremely well: Admission, Fees, Exam form, ID cards. CEO feedback to fix: the system is complete but scattered and complicated, from onboarding a client to daily use. Simplify every task.
+
+Product rules:
+- Five core modules on by default for a NEW institute: admissions, students, fees, exams, id_cards (plus the always-on institute, departments, employees, and parent_portal). Every other module is an add-on, off until the vendor switches it on. Never delete a module.
+- Existing institutes keep the modules they have (do not rely on migrations updating `tenants` rows on the live host).
+- The admin menu is organised by desk, not by module: Admission desk, Fee counter, Exam cell, ID card desk, then Settings. Add-on modules sit in one "More modules" group that starts closed. Staff roles see only the desks they are granted.
+- Do not rebuild government portals. The state CAP portal allots 11th seats, the HSC Board takes 12th exam forms, SPPU takes degree exam forms. We handle everything the college does around them, and run full exam forms and hall tickets only for autonomous colleges and internal exams.
+- One college can be several types: level (junior, degree, both), exam body (HSC Board, affiliated university, autonomous) and sections (aided, unaided, both).
+- Every multi-step job uses the step bar; one main button per screen in plain words; works on a 390 px phone; student and parent screens get Marathi labels (Phase 6).
+
+Phases (one branch and one pull request each, in order):
+- 0 Clean base: health check, local test run, this guide updated.
+- 1 Simple shell: core modules for new institutes, desk menu, "More modules" group, desk strip on the principal home, four-button student and parent homes, ID card desk page.
+- 2 Onboarding: 5-step setup with Pune templates (level, exam body, sections, streams, subject groups, seats). Migration expected.
+- 3 Admission: CAP allotment list upload, phone form, document checklist, subject groups by merit with seat limits, seat matrix, 3-step direct/quota form, admission letter. Migration expected.
+- 4 Fees: section and group-based fee rules, categories, freeship split (student pays vs expected from government), receipt series, cancellations with reasons, reports, no-dues. Migration expected.
+- 5 Exam form: three modes (board, affiliated university, autonomous), eligibility rules, exam fee, approval, hall ticket with QR, board export. Migration expected.
+- 6 ID cards and finish: student and staff cards, QR check page, PVC single-card and A4 10-up print formats, reissue log; Marathi labels; guides and demo script.
+
+How delivery works now (overrides "HOW A DAY RUNS" steps 6 and 7 below):
+- Build on a branch named `phase-N-<short-name>`, run `npm run db:setup` and the full test suite, push the branch and open a pull request.
+- Do NOT merge. Neeraj reviews and merges on GitHub; Render then deploys from `main`.
+- A pull request that adds a migration says so at the top in plain words. Migrations stay additive only.
+- Each pull request lists: what changed, test results, screenshots at phone and laptop width, and a short checklist for Neeraj to try on the live site.
 
 ## Stack
 - Node/Express + PostgreSQL with forced row-level security (RLS)

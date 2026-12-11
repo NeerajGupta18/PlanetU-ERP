@@ -25,7 +25,11 @@ async function workday(from) {
   for (let n = from; n < from + 30; n += 1) {
     const d = addDays(new Date(), n);
     if (d.getDay() === 0) continue;
-    const { rowCount } = await withTx({ tenantId }, () => q("select 1 from events where type = 'holiday' and start_date <= $1 and end_date >= $1", [toISO(d)]));
+    // Skip holidays, and days an earlier test already booked: today + N can land on one of the fixed dates used below
+    const { rowCount } = await withTx({ tenantId }, () => q(
+      `select 1 from events where type = 'holiday' and start_date <= $1 and end_date >= $1
+       union all select 1 from leave_requests where from_date <= $1 and to_date >= $1`, [toISO(d)],
+    ));
     if (!rowCount) return toISO(d);
   }
   throw new Error('no working day found');
