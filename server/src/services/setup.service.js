@@ -2,7 +2,7 @@
  * Institute setup.
  *
  *   setupStatus()   the short checklist on a new institute's admin dashboard (each step links to its page).
- *   wizard()        the seven-step setup wizard (config/processes.js "setup"): where each step stands, with the
+ *   wizard()        the five-step setup wizard (config/processes.js "setup"): where each step stands, with the
  *                   numbers the wizard shows. The vendor console uses setupProgress() to watch every client.
  *
  * The wizard's own settings (brand colour, logo, academic year, divisions, subjects, sample data) live on the
@@ -55,7 +55,7 @@ export async function readSetup({ lock = false } = {}) {
 }
 
 /** Merges `patch` into the stored settings; a key set to undefined is removed. */
-async function writeSetup(patch) {
+export async function writeSetup(patch) {
   const cur = await readSetup({ lock: true });
   const next = { ...cur };
   for (const [k, v] of Object.entries(patch)) { if (v === undefined) delete next[k]; else next[k] = v; }
@@ -307,29 +307,34 @@ async function counts() {
             (select count(*) from timetable_slots)::int as slots,
             (select count(*) from fee_structures)::int as "feePlans",
             (select count(*) from students where student_code not ilike $2)::int as students,
-            (select count(*) from users where role in ('employee', 'parent'))::int as "staffLogins"
+            (select count(*) from users where role in ('employee', 'parent'))::int as "staffLogins",
+            (select count(*) from subject_groups)::int as groups
      from institute_profiles`, [SAMPLE_COURSE, SAMPLE_LIKE],
   );
   return c;
 }
 
 /**
- * The seven steps with done flags and a one-line summary each. Steps whose module is switched off count as done
+ * The five steps with done flags and a one-line summary each. Steps whose module is switched off count as done
  * ("Not used here"). `current` is the first step not done yet.
  */
-export async function wizard(modules = []) {
+export async function wizard(modules = [], tenantType = 'college') {
   const s = await readSetup();
   const c = await counts();
   const subjects = (s.subjects || []).length;
   const feesOn = modules.includes('fees');
+  // PlanetU College: five steps. 1 the college (details, logo, year), 2 what it runs, 3 classes, groups and seats,
+  // 4 fees, 5 people (import, then invite)
+  const col = s.college || null;
+  const colWords = col ? [col.levels.map((l) => (l === 'junior' ? 'Junior college' : 'Degree')).join(' and '), col.sections.map((x) => (x === 'aided' ? 'aided' : 'unaided')).join(' and ')].join(', ') : '';
+  const profileDone = Boolean(c.profileDone) && Boolean(s.academicYear);
   const steps = [
-    { key: 'profile', done: Boolean(c.profileDone), summary: c.profileDone ? (s.logo ? 'Details, logo and colour saved' : 'Details saved. A logo is still worth adding.') : 'Address, phone and email are missing' },
-    { key: 'year', done: Boolean(s.academicYear), summary: s.academicYear ? `Academic year ${s.academicYear.name}` : 'Not set yet' },
-    { key: 'classes', done: c.classes > 0, summary: c.classes ? `${c.classes} class${c.classes === 1 ? '' : 'es'}` : 'No classes yet' },
-    { key: 'subjects', done: subjects > 0 || c.slots > 0, summary: `${subjects} subject${subjects === 1 ? '' : 's'}, ${c.staff} staff` },
+    { key: 'profile', done: profileDone, summary: !c.profileDone ? 'Address, phone and email are missing' : !s.academicYear ? 'Details saved. Set the academic year.' : `${s.logo ? 'Details, logo and colour saved' : 'Details saved'}. Academic year ${s.academicYear.name}` },
+    // A school or company has no junior or degree classes to describe, so this step is not needed there
+    collegeStep(col, colWords, tenantType),
+    { key: 'classes', done: c.classes > 0, summary: c.classes ? `${c.classes} class${c.classes === 1 ? '' : 'es'}, ${subjects + c.groups} subject${subjects + c.groups === 1 ? '' : 's'} and groups` : 'No classes yet' },
     { key: 'fees', done: !feesOn || c.feePlans > 0, off: !feesOn, summary: !feesOn ? 'Fees are not used here' : c.feePlans ? `${c.feePlans} fee plan${c.feePlans === 1 ? '' : 's'}` : 'No fee plan yet' },
-    { key: 'import', done: c.students > 0 && c.staff > 0, summary: `${c.students} student${c.students === 1 ? '' : 's'}, ${c.staff} staff` },
-    { key: 'invite', done: Boolean(s.invitedAt) || c.staffLogins > 0, summary: s.invitedAt || c.staffLogins ? `${c.staffLogins} staff and parent login${c.staffLogins === 1 ? '' : 's'}` : 'Nobody invited yet' },
+    { key: 'people', done: c.students > 0 && c.staff > 0 && (Boolean(s.invitedAt) || c.staffLogins > 0), summary: `${c.students} student${c.students === 1 ? '' : 's'}, ${c.staff} staff, ${c.staffLogins} login${c.staffLogins === 1 ? '' : 's'}` },
   ];
   const done = steps.filter((x) => x.done).length;
   return {
@@ -338,13 +343,19 @@ export async function wizard(modules = []) {
     settings: {
       brandColor: s.brandColor || null, logoVersion: s.logo?.version || null, academicYear: s.academicYear || null,
       divisions: s.divisions || {}, subjects: s.subjects || [], sampleData: Boolean(s.sampleData), invitedAt: s.invitedAt || null,
+      college: s.college || null,
     },
     counts: c,
   };
 }
 
+function collegeStep(col, words, tenantType) {
+  if (!['college', 'university'].includes(tenantType)) return { key: 'college', done: true, off: true, summary: 'Not needed here' };
+  return { key: 'college', done: Boolean(col), summary: col ? words : 'Not chosen yet' };
+}
+
 /** For the vendor console: how far one client is (call inside that client's tenant context). */
-export async function setupProgress(modules = []) {
-  const w = await wizard(modules);
+export async function setupProgress(modules = [], tenantType = 'college') {
+  const w = await wizard(modules, tenantType);
   return { done: w.done, total: w.total, current: w.current, students: w.counts.students, staff: w.counts.staff };
 }

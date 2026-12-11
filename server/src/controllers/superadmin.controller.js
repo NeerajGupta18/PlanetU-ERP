@@ -33,7 +33,7 @@ async function withCounts(tenants) {
     const counts = await inTenant(t.id, async () => {
       const { rows: [r] } = await q('select (select count(*) from students)::int as students, (select count(*) from employees)::int as employees');
       // How far the client has got with the seven-step setup wizard (the vendor's "watch setup progress" step)
-      const setup = (await q('select 1 from institute_profiles')).rowCount ? await setupProgress(t.modules) : null;
+      const setup = (await q('select 1 from institute_profiles')).rowCount ? await setupProgress(t.modules, t.type) : null;
       return { ...r, setup };
     });
     out.push({ ...t, ...counts, users: userCount.get(t.id) || 0 });
