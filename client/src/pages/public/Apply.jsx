@@ -11,16 +11,18 @@ import Stepper from '../../components/admissions/Stepper.jsx';
 import { DOC_LABEL, DOC_TONE, STATUS, inr } from '../../components/admissions/status.js';
 import { fmtDate } from '../../utils/dates.js';
 
+// Three steps on screen. The server keeps its own six-part form (1 course, 2 personal, 3 parents, 4 education,
+// 5 documents, 6 review); step 2 here saves parts 2 to 5 in one go.
 const STEPS = [
-  { n: 1, title: 'Course' },
-  { n: 2, title: 'Personal details' },
-  { n: 3, title: 'Parents' },
-  { n: 4, title: 'Education' },
-  { n: 5, title: 'Documents' },
-  { n: 6, title: 'Review and submit' },
+  { n: 1, title: 'Class and contact' },
+  { n: 2, title: 'Details, marks and documents' },
+  { n: 3, title: 'Review and submit' },
 ];
-const STEP_OF_CODE = { STEP_COURSE: 1, STEP_PERSONAL: 2, STEP_PARENTS: 3, STEP_EDUCATION: 4, STEP_DOCUMENTS: 5, STEP_PAYMENT: 6 };
-const CATEGORIES = ['General', 'OBC', 'SC', 'ST', 'EWS', 'Other'];
+const STEP_OF_CODE = { STEP_COURSE: 1, STEP_PERSONAL: 2, STEP_PARENTS: 2, STEP_EDUCATION: 2, STEP_DOCUMENTS: 2, STEP_PAYMENT: 3 };
+/** The server's furthest part (1 to 6) as a step on this screen. */
+const screenStep = (serverStep) => (serverStep <= 1 ? 1 : serverStep >= 6 ? 3 : 2);
+// The categories used in Maharashtra admissions
+const CATEGORIES = ['Open', 'SC', 'ST', 'VJ/DT (NT-A)', 'NT-B', 'NT-C', 'NT-D', 'OBC', 'SBC', 'SEBC', 'EWS'];
 const BLOOD = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
 const blank = {
@@ -54,6 +56,7 @@ export default function Apply() {
   const [saved, setSaved] = useState('');
   const [busy, setBusy] = useState('');
   const [agree, setAgree] = useState(false);
+  const [prefs, setPrefs] = useState([]);
   const later = useRef(false);
   const justCreated = useRef(false); // a brand-new draft keeps the step the applicant is on
 
@@ -66,8 +69,10 @@ export default function Apply() {
       const a = r.application;
       setApp(a);
       if (justCreated.current) { justCreated.current = false; return; }
-      setForm((f) => merge(f, a.form));
-      setStep(a.status === 'documents_pending' ? 5 : Math.min(a.step, 6));
+      // A student added from a CAP list with only a mobile number has a stand-in address; ask for a real one
+      setForm((f) => merge(f, { ...a.form, email: String(a.form.email || '').endsWith('.invalid') ? '' : a.form.email }));
+      setPrefs(a.groupPrefs || []);
+      setStep(a.status === 'documents_pending' ? 2 : screenStep(a.step));
     }).catch(() => { localStorage.removeItem(key); setDraft(null); });
   }, [draft?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -80,7 +85,7 @@ export default function Apply() {
   const title = info.terminology?.admission || 'Admissions';
   const settings = info.settings || {};
   const editable = app && ['draft', 'documents_pending'].includes(app.status);
-  const reached = app ? Math.min(Math.max(app.step, step), 6) : 1;
+  const reached = app ? Math.max(screenStep(app.step), step) : 1;
 
   const fail = (err) => {
     setFormError(err.message);
@@ -106,10 +111,19 @@ export default function Apply() {
         if (exit) setSaved(`Saved. Come back any time with application number ${d.applicationNo} and your access code.`);
         return;
       }
-      const fields = { 1: ['courseId', 'name', 'email', 'phone'], 2: ['dob', 'gender', 'address', 'personal'], 3: ['guardian'], 4: ['previousEducation', 'entrance'], 5: [], 6: [] }[step];
-      const body = Object.fromEntries(fields.map((k) => [k, form[k]]));
-      const r = await pub(code, `/applications/${draft.id}/steps/${step}`, { method: 'PUT', accessCode: draft.accessCode, body });
-      setApp(r.application);
+      // Screen step 1 is server part 1; screen step 2 is server parts 2 to 5 (saved one after the other) and the groups
+      const needEmail = String(app?.form?.email || '').endsWith('.invalid');
+      const parts = { 1: [1], 2: needEmail ? [1, 2, 3, 4, 5] : [2, 3, 4, 5], 3: [] }[step];
+      const FIELDS = { 1: ['courseId', 'name', 'email', 'phone'], 2: ['dob', 'gender', 'address', 'personal'], 3: ['guardian'], 4: ['previousEducation', 'entrance'], 5: [] };
+      let r = null;
+      for (const n of parts) {
+        const body = Object.fromEntries(FIELDS[n].map((k) => [k, form[k]]));
+        r = await pub(code, `/applications/${draft.id}/steps/${n}`, { method: 'PUT', accessCode: draft.accessCode, body });
+      }
+      if (step === 2 && app?.groups?.length && !app.subjectGroup) {
+        r = await pub(code, `/applications/${draft.id}/groups`, { method: 'PUT', accessCode: draft.accessCode, body: { groupIds: prefs.filter(Boolean) } });
+      }
+      if (r) setApp(r.application);
       if (exit) setSaved(`Saved. You can carry on later with application number ${draft.applicationNo} and your access code.`);
       else { setStep(next); window.scrollTo({ top: 0, behavior: 'smooth' }); }
     } catch (err) {
@@ -195,16 +209,16 @@ export default function Apply() {
       <Stepper steps={STEPS} current={step} reached={draft ? reached : 1} onGo={setStep} />
       {draft && app && <AccessCard draft={draft} app={app} code={code} />}
       {app?.status === 'documents_pending' && (
-        <p className="wizard-note wizard-note--warn">Some of your documents need attention. Replace them in step 5, then submit again from step 6.</p>
+        <p className="wizard-note wizard-note--warn">Some of your documents need attention. Replace them in step 2, then submit again from step 3.</p>
       )}
       {saved && <p className="wizard-note wizard-note--ok" role="status">{saved}</p>}
       {formError && <p className="form-error" role="alert">{formError}</p>}
 
       {step === 1 && (
-        <Card title="Choose your course">
+        <Card title="Class and contact">
           <form onSubmit={(e) => saveStep(e, 2)}>
             <div className="fields">
-              <label className="form-field form-field--full"><span className="label">Applying for *</span>
+              <label className="form-field form-field--full"><span className="label">Applying for (class) *</span>
                 <select className="input" value={form.courseId} onChange={set('courseId')} required>
                   <option value="">Select...</option>{info.courses.map((c) => <option key={c.id} value={c.id}>{c.fullName || c.name}</option>)}
                 </select></label>
@@ -224,94 +238,106 @@ export default function Apply() {
         </Card>
       )}
 
-      {step === 2 && draft && (
-        <Card title="Personal details">
+      {step === 2 && draft && app && (
+        <Card title="Details, marks and documents">
           <form onSubmit={(e) => saveStep(e, 3)}>
+            <h4 className="apply-h">About you</h4>
             <div className="fields">
+              {String(app.form.email || '').endsWith('.invalid') && (
+                <label className="form-field form-field--full"><span className="label">Your email *</span><input className="input" type="email" value={form.email} onChange={set('email')} required autoComplete="email" /></label>
+              )}
               <label className="form-field"><span className="label">Date of birth *</span><input className="input" type="date" max={today} value={form.dob || ''} onChange={set('dob')} required /></label>
               <label className="form-field"><span className="label">Gender</span>
                 <select className="input" value={form.gender} onChange={set('gender')}><option value="">-</option><option>Female</option><option>Male</option><option>Other</option></select></label>
-              <label className="form-field"><span className="label">Nationality</span><input className="input" value={form.personal.nationality} onChange={nest('personal', 'nationality')} /></label>
               <label className="form-field"><span className="label">Category</span>
-                <select className="input" value={form.personal.category} onChange={nest('personal', 'category')}><option value="">-</option>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></label>
+                <select className="input" value={form.personal.category} onChange={nest('personal', 'category')}><option value="">-</option>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}{form.personal.category && !CATEGORIES.includes(form.personal.category) && <option>{form.personal.category}</option>}</select></label>
               <label className="form-field"><span className="label">Blood group</span>
                 <select className="input" value={form.personal.bloodGroup} onChange={nest('personal', 'bloodGroup')}><option value="">-</option>{BLOOD.map((c) => <option key={c}>{c}</option>)}</select></label>
               <label className="form-field form-field--full"><span className="label">Address *</span><textarea className="input" rows={2} value={form.address} onChange={set('address')} required /></label>
             </div>
-            <h4 style={{ margin: '18px 0 6px' }}>Photo and signature</h4>
-            <DocumentsPanel code={code} app={app || { ...blankApp(draft) }} accessCode={draft.accessCode} onChange={setApp} types={['photo', 'signature']} showSubmit={false} />
-            <Nav busy={busy} onBack={() => setStep(1)} later={later} />
-          </form>
-        </Card>
-      )}
 
-      {step === 3 && draft && (
-        <Card title="Parents and guardian">
-          <form onSubmit={(e) => saveStep(e, 4)}>
+            <h4 className="apply-h">Parent or guardian</h4>
             <div className="fields">
-              <label className="form-field"><span className="label">Father's name</span><input className="input" value={form.guardian.fatherName} onChange={nest('guardian', 'fatherName')} /></label>
-              <label className="form-field"><span className="label">Mother's name</span><input className="input" value={form.guardian.motherName} onChange={nest('guardian', 'motherName')} /></label>
               <label className="form-field"><span className="label">Guardian to contact *</span><input className="input" value={form.guardian.name} onChange={nest('guardian', 'name')} required /></label>
               <label className="form-field"><span className="label">Relation</span><input className="input" placeholder="Father, Mother, Uncle..." value={form.guardian.relation} onChange={nest('guardian', 'relation')} /></label>
               <label className="form-field"><span className="label">Guardian's phone *</span><input className="input" type="tel" value={form.guardian.phone} onChange={nest('guardian', 'phone')} required /></label>
               <label className="form-field"><span className="label">Guardian's email</span><input className="input" type="email" value={form.guardian.email} onChange={nest('guardian', 'email')} /></label>
-              <label className="form-field"><span className="label">Occupation</span><input className="input" value={form.guardian.occupation} onChange={nest('guardian', 'occupation')} /></label>
             </div>
-            <Nav busy={busy} onBack={() => setStep(2)} later={later} />
-          </form>
-        </Card>
-      )}
 
-      {step === 4 && draft && (
-        <Card title="Education">
-          <form onSubmit={(e) => saveStep(e, 5)}>
-            <p className="muted" style={{ marginTop: 0 }}>Fill in what applies to you. Leave the rest empty.</p>
-            <h4 style={{ margin: '4px 0 8px' }}>Last qualification</h4>
-            <div className="fields">
-              <label className="form-field"><span className="label">School / college</span><input className="input" value={form.previousEducation.institution} onChange={nest('previousEducation', 'institution')} /></label>
-              <label className="form-field"><span className="label">Qualification</span><input className="input" placeholder="12th, Diploma, B.Sc..." value={form.previousEducation.qualification} onChange={nest('previousEducation', 'qualification')} /></label>
-              <label className="form-field"><span className="label">Board / university</span><input className="input" value={form.previousEducation.board} onChange={nest('previousEducation', 'board')} /></label>
-              <label className="form-field"><span className="label">Year of passing</span><input className="input" inputMode="numeric" maxLength={4} placeholder="2024" value={form.previousEducation.year} onChange={nest('previousEducation', 'year')} /></label>
-              <label className="form-field"><span className="label">Percentage</span><input className="input" inputMode="decimal" placeholder="88.5" value={form.previousEducation.percentage} onChange={nest('previousEducation', 'percentage')} /></label>
-            </div>
-            <h4 style={{ margin: '18px 0 8px' }}>10th standard</h4>
+            <h4 className="apply-h">Marks</h4>
             <div className="fields fields--3">
-              <label className="form-field"><span className="label">Board</span><input className="input" value={form.previousEducation.tenth.board} onChange={nest2('previousEducation', 'tenth', 'board')} /></label>
+              <label className="form-field"><span className="label">10th board</span><input className="input" placeholder="SSC Maharashtra, CBSE..." value={form.previousEducation.tenth.board} onChange={nest2('previousEducation', 'tenth', 'board')} /></label>
               <label className="form-field"><span className="label">Year</span><input className="input" inputMode="numeric" maxLength={4} value={form.previousEducation.tenth.year} onChange={nest2('previousEducation', 'tenth', 'year')} /></label>
               <label className="form-field"><span className="label">Percentage</span><input className="input" inputMode="decimal" value={form.previousEducation.tenth.percentage} onChange={nest2('previousEducation', 'tenth', 'percentage')} /></label>
             </div>
-            <h4 style={{ margin: '18px 0 8px' }}>Entrance exam (if any)</h4>
-            <div className="fields fields--3">
-              <label className="form-field"><span className="label">Exam</span><input className="input" placeholder="JEE, CET, CUET..." value={form.entrance.exam} onChange={nest('entrance', 'exam')} /></label>
-              <label className="form-field"><span className="label">Roll number</span><input className="input" value={form.entrance.rollNo} onChange={nest('entrance', 'rollNo')} /></label>
-              <label className="form-field"><span className="label">Score / rank</span><input className="input" value={form.entrance.score} onChange={nest('entrance', 'score')} /></label>
-            </div>
-            <Nav busy={busy} onBack={() => setStep(3)} later={later} />
+            <details className="apply-more">
+              <summary>Applying after 12th or a diploma? Add your last qualification and entrance exam</summary>
+              <div className="fields">
+                <label className="form-field"><span className="label">School / college</span><input className="input" value={form.previousEducation.institution} onChange={nest('previousEducation', 'institution')} /></label>
+                <label className="form-field"><span className="label">Qualification</span><input className="input" placeholder="12th, Diploma..." value={form.previousEducation.qualification} onChange={nest('previousEducation', 'qualification')} /></label>
+                <label className="form-field"><span className="label">Board / university</span><input className="input" value={form.previousEducation.board} onChange={nest('previousEducation', 'board')} /></label>
+                <label className="form-field"><span className="label">Year / percentage</span>
+                  <span style={{ display: 'flex', gap: 8 }}>
+                    <input className="input" aria-label="Year of passing" inputMode="numeric" maxLength={4} placeholder="2026" value={form.previousEducation.year} onChange={nest('previousEducation', 'year')} />
+                    <input className="input" aria-label="Percentage" inputMode="decimal" placeholder="88.5" value={form.previousEducation.percentage} onChange={nest('previousEducation', 'percentage')} />
+                  </span></label>
+                <label className="form-field"><span className="label">Entrance exam</span><input className="input" placeholder="CET, JEE..." value={form.entrance.exam} onChange={nest('entrance', 'exam')} /></label>
+                <label className="form-field"><span className="label">Score / rank</span><input className="input" value={form.entrance.score} onChange={nest('entrance', 'score')} /></label>
+              </div>
+            </details>
+
+            {app.groups?.length > 0 && <GroupChoice app={app} prefs={prefs} setPrefs={setPrefs} />}
+
+            <h4 className="apply-h">Photo, signature and documents</h4>
+            <DocumentsPanel code={code} app={app} accessCode={draft.accessCode} onChange={setApp} types={['photo', 'signature', 'id_proof', 'marksheet', 'other']} showSubmit={false} />
+            <Nav busy={busy} onBack={() => setStep(1)} later={later} next="Save and review" />
           </form>
         </Card>
       )}
 
-      {step === 5 && draft && app && (
-        <Card title="Upload documents">
-          <DocumentsPanel code={code} app={app} accessCode={draft.accessCode} onChange={setApp} types={['id_proof', 'marksheet', 'other']} showSubmit={false} />
-          <form onSubmit={(e) => saveStep(e, 6)}>
-            <Nav busy={busy} onBack={() => setStep(4)} later={later} next="Continue to review" />
-          </form>
-        </Card>
-      )}
-
-      {step === 6 && draft && app && (
+      {step === 3 && draft && app && (
         <Review
           app={app} form={form} info={info} busy={busy} agree={agree} setAgree={setAgree} editable={editable}
-          onEdit={setStep} onBack={() => setStep(5)} onSubmit={submit} onPay={payOnline}
+          onEdit={(n) => setStep(n <= 1 ? 1 : 2)} onBack={() => setStep(2)} onSubmit={submit} onPay={payOnline}
         />
       )}
     </div>
   );
 }
 
-/** A stand-in used for the photo/signature slots before the application has loaded. */
-const blankApp = (d) => ({ id: d.id, status: 'draft', requiredDocuments: ['photo', 'id_proof', 'marksheet'], documents: [] });
+const KIND_WORD = { bifocal: 'Bifocal, limited seats', self_financed: 'Self-financed, extra fee' };
+
+/** The subject groups of the class in order of choice: a small list of dropdowns, each one leaving out what is already picked. */
+function GroupChoice({ app, prefs, setPrefs }) {
+  if (app.subjectGroup) {
+    return (
+      <>
+        <h4 className="apply-h">Subject group</h4>
+        <p className="wizard-note wizard-note--ok">The college has given you: <strong>{app.subjectGroup}</strong></p>
+      </>
+    );
+  }
+  const n = Math.min(app.groups.length, 4);
+  const pick = (i, v) => setPrefs((p) => { const next = [...p]; next[i] = v; return next.slice(0, n); });
+  return (
+    <>
+      <h4 className="apply-h">Subject group, in order of choice</h4>
+      <p className="muted" style={{ marginTop: 0 }}>The college gives each group by merit while its seats last, so add a second choice in case your first is full.</p>
+      <div className="fields">
+        {Array.from({ length: n }, (_, i) => (
+          <label key={i} className="form-field"><span className="label">{['First', 'Second', 'Third', 'Fourth'][i]} choice{i === 0 ? ' *' : ''}</span>
+            <select className="input" value={prefs[i] || ''} required={i === 0} onChange={(e) => pick(i, e.target.value)}>
+              <option value="">{i === 0 ? 'Select...' : 'No more choices'}</option>
+              {app.groups.filter((g) => g.id === prefs[i] || !prefs.includes(g.id)).map((g) => (
+                <option key={g.id} value={g.id}>{g.name}{KIND_WORD[g.kind] ? ` (${KIND_WORD[g.kind]})` : ''}{g.left === 0 ? ' - full' : ''}</option>
+              ))}
+            </select></label>
+        ))}
+      </div>
+    </>
+  );
+}
+
 
 function Nav({ busy, onBack, later, next = 'Save and continue' }) {
   return (
@@ -341,25 +367,33 @@ function Review({ app, form, info, busy, agree, setAgree, editable, onEdit, onBa
   return (
     <Card title="Review and submit">
       <div className="review-grid">
-        <Block n={1} title="Course and contact">
-          <Row k="Course" v={course?.fullName || course?.name} /><Row k="Name" v={form.name} /><Row k="Email" v={form.email} /><Row k="Mobile" v={form.phone} />
+        <Block n={1} title="Class and contact">
+          <Row k="Class" v={course?.fullName || course?.name} /><Row k="Name" v={form.name} /><Row k="Email" v={form.email} /><Row k="Mobile" v={form.phone} />
         </Block>
-        <Block n={2} title="Personal details">
+        <Block n={2} title="About you">
           <Row k="Date of birth" v={form.dob && fmtDate(form.dob)} /><Row k="Gender" v={form.gender} /><Row k="Nationality" v={form.personal.nationality} />
           <Row k="Category" v={form.personal.category} /><Row k="Blood group" v={form.personal.bloodGroup} /><Row k="Address" v={form.address} />
         </Block>
-        <Block n={3} title="Parents and guardian">
+        <Block n={2} title="Parent or guardian">
           <Row k="Father" v={g.fatherName} /><Row k="Mother" v={g.motherName} /><Row k="Guardian" v={[g.name, g.relation && `(${g.relation})`].filter(Boolean).join(' ')} />
           <Row k="Phone" v={g.phone} /><Row k="Email" v={g.email} /><Row k="Occupation" v={g.occupation} />
         </Block>
-        <Block n={4} title="Education">
+        <Block n={2} title="Marks">
           <Row k="Last qualification" v={[e.qualification, e.institution].filter(Boolean).join(', ')} /><Row k="Board" v={e.board} />
           <Row k="Year / percentage" v={[e.year, e.percentage && `${e.percentage}%`].filter(Boolean).join(' - ')} />
           <Row k="10th" v={[e.tenth.board, e.tenth.year, e.tenth.percentage && `${e.tenth.percentage}%`].filter(Boolean).join(' - ')} />
           <Row k="Entrance exam" v={[x.exam, x.rollNo, x.score].filter(Boolean).join(' - ')} />
         </Block>
+        {app.groups?.length > 0 && (
+          <Block n={2} title="Subject groups">
+            {app.subjectGroup ? <Row k="Allotted" v={app.subjectGroup} /> : (app.groupPrefs || []).map((id, i) => (
+              <Row key={id} k={`Choice ${i + 1}`} v={app.groups.find((g) => g.id === id)?.name} />
+            ))}
+            {!app.subjectGroup && !(app.groupPrefs || []).length && <Row k="Choices" v="None chosen yet" />}
+          </Block>
+        )}
         <div className="review-block">
-          <div className="review-block__head"><h4>Documents</h4><button type="button" className="btn btn--outline btn--sm" onClick={() => onEdit(5)}><Pencil size={12} /> Edit</button></div>
+          <div className="review-block__head"><h4>Documents</h4><button type="button" className="btn btn--outline btn--sm" onClick={() => onEdit(2)}><Pencil size={12} /> Edit</button></div>
           {app.documents.length === 0 ? <p className="muted" style={{ margin: 0 }}>Nothing uploaded yet.</p> : (
             <ul className="todo" style={{ margin: 0 }}>
               {app.documents.map((d) => <li key={d.id}>{DOC_LABEL[d.docType]} - <span className="muted">{d.name}</span> <Badge tone={DOC_TONE[d.status]}>{d.status}</Badge></li>)}
