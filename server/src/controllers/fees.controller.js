@@ -62,3 +62,30 @@ export async function myReceipt(req, res) {
   if (payment.studentId !== req.user.studentId) throw new HttpError(404, 'Receipt not found.');
   await sendReceipt(res, payment, req);
 }
+
+/* ---------- PlanetU College (Phase 4): category rules, the government's share, cancellations, no-dues ---------- */
+import * as rules from '../services/feeRules.service.js';
+import { streamNoDues } from '../services/noDues.pdf.js';
+
+export const listRules = async (req, res) => res.json({ rules: await rules.listRules() });
+export const saveRule = async (req, res) => res.status(201).json({ rules: await rules.saveRule(req.body, req.user) });
+export const removeRule = async (req, res) => res.json({ rules: await rules.removeRule(req.params.id, req.user) });
+export const governmentShares = async (req, res) => res.json(await rules.governmentShares({ status: req.query.status || undefined, courseId: req.query.courseId }));
+export const markGovernmentReceived = async (req, res) => res.json(await rules.markGovernmentReceived(req.body, req.user));
+
+/** Only the institute admin can cancel a receipt: the person who took the money should not be the one who cancels it. */
+export async function cancelReceipt(req, res) {
+  if (!req.office?.full) throw new HttpError(403, 'Only the institute admin can cancel a receipt. Ask them to do it from Fees, Payments.');
+  res.json(await rules.cancelReceipt(req.params.id, req.body || {}, req.user));
+}
+export const cancelledReceipts = async (req, res) => res.json({ receipts: await rules.cancelledReceipts() });
+
+async function sendNoDues(res, studentId, req) {
+  const data = await rules.noDues(studentId, svc.studentFees);
+  const institute = await getInstitute();
+  const brand = await loadBrand(institute);
+  await req.tx.commit();
+  streamNoDues(res, { institute, brand, data });
+}
+export const noDues = (req, res) => sendNoDues(res, req.params.id, req);
+export const myNoDues = (req, res) => sendNoDues(res, req.user.studentId, req);

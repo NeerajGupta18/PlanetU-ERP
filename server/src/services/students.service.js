@@ -1,5 +1,6 @@
 import { q } from '../db/pool.js';
 import { HttpError } from '../middleware/error.js';
+import { CATEGORIES } from './admissions.service.js';
 import { audit } from '../db/audit.js';
 
 const SELECT = `
@@ -7,7 +8,7 @@ const SELECT = `
          s.name, s.email, s.phone, s.dob, s.gender, s.blood_group as "bloodGroup", s.nationality,
          s.course_id as "courseId", c.name as course, s.semester, s.section, s.batch,
          s.admission_date as "admissionDate", s.status, s.address, s.guardian,
-         s.photo_file_id as "photoFileId", s.card_valid_till as "cardValidTill"
+         s.photo_file_id as "photoFileId", s.card_valid_till as "cardValidTill", s.category, s.subject_group_id as "subjectGroupId"
   from students s left join courses c on c.id = s.course_id`;
 
 export async function listStudents({ course, status, search } = {}) {
@@ -27,21 +28,23 @@ export async function getStudent(id) {
   return { ...s, attendance: full.attendance };
 }
 
-const EDITABLE = ['phone', 'address', 'section', 'semester', 'status', 'bloodGroup', 'guardian', 'cardValidTill'];
+const EDITABLE = ['phone', 'address', 'section', 'semester', 'status', 'bloodGroup', 'guardian', 'cardValidTill', 'category'];
 const STATUSES = ['Active', 'Inactive', 'Alumni'];
-const COLUMN = { phone: 'phone', address: 'address', section: 'section', semester: 'semester', status: 'status', bloodGroup: 'blood_group', guardian: 'guardian', cardValidTill: 'card_valid_till' };
+const COLUMN = { phone: 'phone', address: 'address', section: 'section', semester: 'semester', status: 'status', bloodGroup: 'blood_group', guardian: 'guardian', cardValidTill: 'card_valid_till', category: 'category' };
 
 export async function updateStudent(id, body, admin) {
   const { rowCount: exists } = await q('select 1 from students where id = $1', [id]);
   if (!exists) throw new HttpError(404, 'Student not found.');
   if (body.status && !STATUSES.includes(body.status)) throw new HttpError(400, `Status must be one of: ${STATUSES.join(', ')}.`);
+  // The category decides category fee rules (Phase 4); it must be one of the admission categories
+  if (body.category !== undefined && body.category !== '' && !CATEGORIES.includes(body.category)) throw new HttpError(400, 'Choose a category from the list.');
   if (body.semester !== undefined && (!Number.isInteger(body.semester) || body.semester < 1 || body.semester > 20)) {
     throw new HttpError(400, 'Semester must be a whole number between 1 and 20.');
   }
   const sets = []; const params = [];
   for (const k of EDITABLE) {
     if (body[k] === undefined) continue;
-    params.push(k === 'guardian' ? JSON.stringify(body[k]) : (body[k] || null));
+    params.push(k === 'guardian' ? JSON.stringify(body[k]) : k === 'category' ? (body[k] || '') : (body[k] || null));
     sets.push(`${COLUMN[k]} = $${params.length}${k === 'guardian' ? '::jsonb' : ''}`);
   }
   if (!sets.length) throw new HttpError(400, 'Nothing to update.');
