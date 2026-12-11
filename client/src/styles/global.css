@@ -1549,3 +1549,24 @@ a.banner__next:hover { text-decoration: underline; }
 .structure__more { margin-top: 6px; }
 .structure__more > summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--brand); padding: 6px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .structure__more > summary .muted { font-weight: 400; }
+/* Phase 3: the one-page details step of the public form */
+.apply-h { margin: 20px 0 8px; font-size: 15px; }
+.apply-h:first-of-type { margin-top: 4px; }
+.apply-more { margin: 10px 0 4px; }
+.apply-more > summary { cursor: pointer; color: var(--brand); font-weight: 600; font-size: 13.5px; min-height: 40px; display: flex; align-items: center; }
+.apply-more[open] > summary { margin-bottom: 8px; }
+.group-box { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--row-hover); }
+/* Phase 3: seats and groups, CAP list results */
+.seats-figs { display: flex; flex-direction: column; gap: 4px; flex: 2 1 260px; font-size: 13px; }
+.seatbar { position: relative; display: block; height: 8px; border-radius: 99px; background: var(--row-hover); border: 1px solid var(--border); overflow: hidden; max-width: 320px; }
+.seatbar__fill { position: absolute; top: 0; left: 0; height: 100%; background: var(--brand); }
+.seatbar__fill--soft { background: var(--brand-100); }
+.seatkey { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin: 0 4px 0 8px; vertical-align: middle; }
+.seatkey--solid { background: var(--brand); margin-left: 0; }
+.seatkey--soft { background: var(--brand-100); }
+.seats-detail { padding: 8px 0 4px; }
+.mini-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.mini-table th, .mini-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.mini-table th { color: var(--muted); font-weight: 600; font-size: 12px; }
+.share-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow: auto; }
+.share-list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; }

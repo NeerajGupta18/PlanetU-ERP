@@ -1,0 +1,80 @@
+/**
+ * The admission letter: one A4 page the student keeps and the office files. It confirms the admission with the
+ * details the office would otherwise write by hand: PRN, class, division, roll number, subject group, the route
+ * (CAP allotment or a quota) and the fees charged and paid so far. Letterhead uses the institute's logo and colour.
+ */
+import PDFDocument from 'pdfkit';
+import { fmtDate } from '../utils/pdfDate.js';
+import { drawLogo } from './pdfBrand.js';
+
+const INK = '#111827';
+const MUTED = '#6b7280';
+const inr = (n) => `Rs. ${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+
+export function streamAdmissionLetter(res, { institute, brand, letter: l }) {
+  const number = `ADM-${l.prn}`;
+  res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="${number}.pdf"`, 'Cache-Control': 'private, no-store' });
+  const doc = new PDFDocument({ size: 'A4', margin: 56, info: { Title: `Admission letter ${l.prn}`, Author: institute.name } });
+  doc.pipe(res);
+  const W = doc.page.width; const left = 56; const width = W - 112;
+
+  // Letterhead
+  const hasLogo = drawLogo(doc, brand.logo, left, 48, 56);
+  const textLeft = hasLogo ? left + 68 : left;
+  doc.fillColor(brand.color).font('Helvetica-Bold').fontSize(18).text(institute.name, textLeft, 52, { width: width - (textLeft - left) });
+  const place = [institute.address, institute.city].filter(Boolean).join(', ');
+  doc.fillColor(MUTED).font('Helvetica').fontSize(9.5);
+  if (place) doc.text(place, textLeft, doc.y, { width: width - (textLeft - left) });
+  const contact = [institute.phone && `Phone: ${institute.phone}`, institute.email && `Email: ${institute.email}`].filter(Boolean).join('   |   ');
+  if (contact) doc.text(contact, textLeft, doc.y, { width: width - (textLeft - left) });
+  const lineY = Math.max(doc.y, 110) + 8;
+  doc.moveTo(left, lineY).lineTo(W - left, lineY).lineWidth(1.5).strokeColor(brand.color).stroke();
+
+  doc.fillColor(INK).font('Helvetica-Bold').fontSize(15).text('ADMISSION LETTER', left, lineY + 22, { width, align: 'center' });
+  doc.font('Helvetica').fontSize(10).fillColor(MUTED);
+  const y = doc.y + 10;
+  doc.text(`Letter No.: ${number}`, left, y, { width: width / 2 });
+  doc.text(`Date: ${fmtDate(l.admissionDate || new Date())}`, left + width / 2, y, { width: width / 2, align: 'right' });
+
+  const guardian = l.guardian?.fatherName || l.guardian?.name;
+  doc.moveDown(2).fillColor(INK).fontSize(11.5).font('Helvetica')
+    .text(`Dear ${l.name},`, left, doc.y, { width })
+    .moveDown(0.8)
+    .text(`We are pleased to confirm your admission to ${l.courseFull || l.course} at ${institute.name}${l.routeLabel ? `, through ${l.routeLabel.toLowerCase()}` : ''}. Your admission details are below. Please keep this letter safe and bring it when asked.`, { width, align: 'justify', lineGap: 4 });
+
+  const rows = [
+    ['Student name', l.name],
+    ...(guardian ? [['Parent / guardian', guardian]] : []),
+    ['PRN (student ID)', l.prn],
+    ['Class', `${l.course}${l.sectionKind ? ` (${l.sectionKind === 'aided' ? 'aided' : 'unaided'} section)` : ''}`],
+    ['Division', l.division || '-'],
+    ['Roll number', l.rollNo || '-'],
+    ['Subject group', l.group ? `${l.group}${l.subjects?.length ? ` (${l.subjects.join(', ')})` : ''}` : 'To be allotted'],
+    ['Category', l.personal?.category || '-'],
+    ['Admission route', `${l.routeLabel}${l.capRef ? `, ref. ${l.capRef}` : ''}`],
+    ['Application number', l.applicationNo],
+    ['Fees charged / paid', `${inr(l.fees.total)} / ${inr(l.fees.paid)}${l.fees.outstanding > 0 ? `  (balance ${inr(l.fees.outstanding)})` : ''}`],
+  ];
+  doc.moveDown(1.2);
+  const colW = 170; let ry = doc.y;
+  for (const [k, v] of rows) {
+    const h = Math.max(doc.heightOfString(String(v), { width: width - colW - 16 }), 14) + 10;
+    doc.rect(left, ry, width, h).lineWidth(0.5).strokeColor('#e5e7eb').stroke();
+    doc.fillColor(MUTED).font('Helvetica').fontSize(10).text(k, left + 8, ry + 6, { width: colW - 8 });
+    doc.fillColor(INK).font('Helvetica-Bold').fontSize(10).text(String(v), left + colW, ry + 6, { width: width - colW - 16 });
+    ry += h;
+  }
+
+  doc.font('Helvetica').fontSize(10.5).fillColor(INK).text('', left, ry + 18);
+  for (const line of [
+    'Sign in to the student app with your PRN. The link to set your password has been sent to your email.',
+    'Pay any balance of the fees by the due dates shown in the app. Every payment gets a receipt.',
+    'Your ID card is printed by the college office once your photo is on record.',
+  ]) doc.text(`•  ${line}`, left, doc.y, { width, lineGap: 3 }).moveDown(0.3);
+
+  const sy = Math.max(doc.y + 50, 700);
+  doc.moveTo(W - left - 180, sy).lineTo(W - left, sy).lineWidth(0.5).strokeColor('#9ca3af').stroke();
+  doc.fillColor(MUTED).fontSize(9.5).text('Principal / Admission in-charge', W - left - 180, sy + 6, { width: 180, align: 'center' });
+  doc.fontSize(8.5).text('This letter is generated by the college\'s PlanetU ERP from its admission records.', left, 790, { width, align: 'center' });
+  doc.end();
+}

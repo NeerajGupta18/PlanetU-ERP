@@ -74,6 +74,27 @@ export const HELP = [
     ],
   },
   {
+    id: 'cap-list', who: ['admin', 'area:admissions'], title: 'Admit students from the CAP allotment list (11th)', module: 'admissions', to: '/admin/admissions',
+    steps: [
+      'Download your college\'s allotment list from the state admission portal and save it as CSV (in Excel: File, Save As, CSV).',
+      'In Admissions choose "CAP or quota list". Pick the class (for example XI Science, Aided) and the route, then the file.',
+      'Choose "Check the list". Every row shows Ready or the exact problem. Nothing is saved yet.',
+      'Choose "Add students and send links". Each student gets their form link by email; send it on WhatsApp too from the same screen.',
+      'Students finish on their phone: details, 10th marks, subject group choices, photo and documents. Then check documents and accept as usual.',
+      'Remember to confirm each admission on the government portal as well.',
+    ],
+  },
+  {
+    id: 'seats-groups', who: ['admin', 'area:admissions'], title: 'Give subject groups by merit and watch the seats', module: 'admissions', to: '/admin/admissions',
+    steps: [
+      'In Admissions choose "Seats and groups". Each class shows seats admitted, accepted and left, and its subject groups.',
+      'Choose "Allot groups" for a class. Highest merit first, each applicant gets the highest choice that still has a seat. Nobody who already has a group is moved.',
+      'To change one student, open their application and pick the group. A full group cannot be picked.',
+      'A class cannot enrol more students than its seats. Raise the seats in Set up your institute, step 3, if there is room.',
+      'After enrolment, open the application and choose "Admission letter" to print it.',
+    ],
+  },
+  {
     id: 'students', who: ['admin', 'area:students'], title: 'Look up a student', module: 'students', to: '/admin/students',
     steps: [
       'Open Students and type a name, roll number or ID in the search box.',
