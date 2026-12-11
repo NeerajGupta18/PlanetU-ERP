@@ -16,3 +16,6 @@ export const FEE_STATUS = {
   waived: { label: 'Fee waived', tone: 'blue' },
 };
 export const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+
+/** How a student came in: the college's own form, the government's central allotment, or one of the college's quotas. */
+export const ROUTE_LABEL = { direct: 'College form', cap: 'CAP (government allotment)', in_house: 'In-house quota', management: 'Management quota', minority: 'Minority quota' };

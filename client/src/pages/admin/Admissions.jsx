@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { BarChart3, ClipboardCheck, Columns3, List, Plus, Search, Settings2, UserPlus } from 'lucide-react';
+import { BarChart3, ClipboardCheck, Columns3, FileUp, LayoutGrid, List, Plus, Search, Settings2, UserPlus } from 'lucide-react';
 import { useFetch } from '../../hooks/useFetch.js';
 import { useTabParam } from '../../hooks/useTabParam.js';
 import { useTenantConfig } from '../../hooks/useTenantConfig.js';
@@ -16,6 +16,8 @@ import MeritListModal from '../../components/admissions/MeritListModal.jsx';
 import Board from '../../components/admissions/Board.jsx';
 import EnquiryModal from '../../components/admissions/EnquiryModal.jsx';
 import EnrolModal from '../../components/admissions/EnrolModal.jsx';
+import CapUploadModal from '../../components/admissions/CapUploadModal.jsx';
+import SeatsModal from '../../components/admissions/SeatsModal.jsx';
 import ShareMessage from '../../components/ui/ShareMessage.jsx';
 import { FEE_STATUS, STATUS } from '../../components/admissions/status.js';
 import { fmtDate } from '../../utils/dates.js';
@@ -123,6 +125,8 @@ export default function Admissions() {
         primary={{ label: 'Add enquiry', icon: UserPlus, onClick: () => setPanel('enquiry') }}
         actions={(
           <>
+            <button type="button" className="btn btn--outline btn--sm" onClick={() => setPanel('cap')}><FileUp size={14} /> CAP or quota list</button>
+            <button type="button" className="btn btn--outline btn--sm" onClick={() => setPanel('seats')}><LayoutGrid size={14} /> Seats and groups</button>
             <button type="button" className="btn btn--outline btn--sm" onClick={() => setPanel('walkin')}><Plus size={14} /> Walk-in application</button>
             <button type="button" className="btn btn--outline btn--sm" onClick={() => setPanel('merit')}><BarChart3 size={14} /> Merit list</button>
             <button type="button" className="btn btn--outline btn--sm" onClick={() => setPanel('settings')}><Settings2 size={14} /> Settings</button>
@@ -243,6 +247,8 @@ export default function Admissions() {
       </Modal>
       {panel === 'settings' && <AdmissionSettings onClose={() => { setPanel(null); settings.reload(); }} />}
       {panel === 'merit' && <MeritListModal courseLabel={one} onClose={() => setPanel(null)} />}
+      {panel === 'cap' && <CapUploadModal courses={courseList} onClose={() => setPanel(null)} onDone={reloadAll} />}
+      {panel === 'seats' && <SeatsModal onClose={() => setPanel(null)} onChanged={reloadAll} />}
 
       <Modal open={!!secret} title="Student enrolled" onClose={() => setSecret(null)} width={460}>
         {secret && (

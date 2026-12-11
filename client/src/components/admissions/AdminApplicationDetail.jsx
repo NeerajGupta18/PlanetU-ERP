@@ -8,7 +8,7 @@ import Modal from '../ui/Modal.jsx';
 import { useDialogs } from '../ui/Dialogs.jsx';
 import DocumentViewer from '../ui/DocumentViewer.jsx';
 import StepBar from '../ui/StepBar.jsx';
-import { DOC_LABEL, DOC_TONE, FEE_STATUS, STATUS, inr } from './status.js';
+import { DOC_LABEL, DOC_TONE, FEE_STATUS, STATUS, inr, ROUTE_LABEL } from './status.js';
 import { fmtDate } from '../../utils/dates.js';
 
 const OPEN = ['submitted', 'documents_pending'];
@@ -79,6 +79,10 @@ export default function AdminApplicationDetail({ id, onClose, onChanged, onSecre
     catch (e) { setErr(e.message); } finally { setUploading(''); }
   };
 
+  const groupsOf = useFetch(app ? `/admin/admissions/groups/${app.courseId}` : null);
+  const groups = groupsOf.data?.groups || [];
+  const giveGroup = (groupId) => run(async () => { await api.put(`/admin/admissions/${id}/group`, { groupId: groupId || null }); groupsOf.reload(); });
+
   const p = app?.personal || {}; const g = app?.guardian || {}; const e = app?.previousEducation || {}; const x = app?.entrance || {};
   const fee = app && FEE_STATUS[app.feeStatus];
   return (
@@ -89,7 +93,8 @@ export default function AdminApplicationDetail({ id, onClose, onChanged, onSecre
             <StepBar process="admissions" {...stepOf(app)} />
             {err && <p className="form-error">{err}</p>}
             <div className="fields fields--3" style={{ marginTop: 12 }}>
-              <div><span className="muted">Status</span><br /><Badge tone={STATUS[app.status].tone}>{STATUS[app.status].label}</Badge>{app.source === 'walk_in' && <span className="tag">Walk-in</span>}</div>
+              <div><span className="muted">Status</span><br /><Badge tone={STATUS[app.status].tone}>{STATUS[app.status].label}</Badge>{app.source === 'walk_in' && app.route === 'direct' && <span className="tag">Walk-in</span>}</div>
+              <div><span className="muted">Admission route</span><br />{ROUTE_LABEL[app.route] || 'College form'}{app.capRef && <><br /><span className="muted">Ref. {app.capRef}</span></>}</div>
               <div><span className="muted">Course</span><br />{app.course}</div>
               <div><span className="muted">Date of birth</span><br />{app.dob ? fmtDate(app.dob) : '-'}</div>
               <div><span className="muted">Email</span><br />{app.email}</div>
@@ -110,6 +115,27 @@ export default function AdminApplicationDetail({ id, onClose, onChanged, onSecre
                 <strong>{app.meritValue ?? '-'}</strong>{app.meritScore !== null && <span className="muted"> (set by office)</span>}{' '}
                 <button type="button" className="btn btn--outline btn--sm" onClick={setMerit}>Set score</button></div>
             </div>
+
+            {groups.length > 0 && (
+              <div className="group-box">
+                <div>
+                  <strong>Subject group</strong>
+                  <div className="muted" style={{ fontSize: 13 }}>
+                    Choices: {(app.groupPrefs || []).length ? app.groupPrefs.map((gid, i) => `${i + 1}. ${groups.find((x) => x.id === gid)?.name || '?'}`).join('   ') : 'none given yet'}
+                  </div>
+                </div>
+                {app.status === 'enrolled' || app.status === 'rejected' ? <strong>{app.subjectGroup || 'None'}</strong> : (
+                  <select className="input" aria-label="Subject group given" value={app.subjectGroupId || ''} onChange={(ev) => giveGroup(ev.target.value)} style={{ maxWidth: 300 }}>
+                    <option value="">Not given yet</option>
+                    {groups.map((x) => (
+                      <option key={x.id} value={x.id} disabled={x.left === 0 && x.id !== app.subjectGroupId}>
+                        {x.name}{x.seats !== null ? ` (${x.left} of ${x.seats} left)` : ''}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            )}
 
             {app.feeStatus !== 'none' && (
               <div className={`fee-box ${app.feeStatus === 'pending' ? '' : 'fee-box--paid'}`} style={{ marginTop: 14 }}>
@@ -197,7 +223,12 @@ export default function AdminApplicationDetail({ id, onClose, onChanged, onSecre
                 </>
               )}
               {app.status === 'accepted' && <button type="button" className="btn btn--primary" onClick={enroll}>Take fee and enrol</button>}
-              {app.status === 'enrolled' && <Badge tone="green">Enrolled</Badge>}
+              {app.status === 'enrolled' && (
+                <>
+                  <Badge tone="green">Enrolled</Badge>
+                  <a className="btn btn--primary" href={`/api/admin/admissions/${id}/letter.pdf`} target="_blank" rel="noreferrer">Admission letter</a>
+                </>
+              )}
             </div>
           </>
         )}
