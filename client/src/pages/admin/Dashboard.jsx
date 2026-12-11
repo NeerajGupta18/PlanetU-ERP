@@ -150,7 +150,7 @@ function YearJourney({ journey, pulse, canSetYear }) {
           <h2>Year Journey {journey.year.name}</h2>
           <span className="muted" style={{ fontSize: 13 }}>
             {fmtLong(journey.year.start)} to {fmtLong(journey.year.end)}
-            {journey.year.assumed && canSetYear && <> (usual dates. <Link to="/admin/setup?tab=year">Set yours</Link>)</>}
+            {journey.year.assumed && canSetYear && <> (usual dates. <Link to="/admin/setup?tab=profile">Set yours</Link>)</>}
           </span>
         </div>
         <div className="journey__line" role="img" aria-label={`${journey.progress}% of the academic year has passed`}>

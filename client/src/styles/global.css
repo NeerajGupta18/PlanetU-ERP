@@ -1523,3 +1523,29 @@ a.banner__next:hover { text-decoration: underline; }
 @media (max-width: 520px) { .desks { grid-template-columns: 1fr 1fr; gap: 8px; } .desk { flex-direction: column; align-items: flex-start; gap: 8px; min-height: 0; padding: 12px; } .desk__go { display: none; } }
 .idcard-thumb { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 44px; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: var(--row-hover); color: var(--warning); }
 .idcard-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ---- Setup steps 2 and 3 (Phase 2): big tick-box choices, and the classes-and-seats list ---- */
+.choices { border: 0; padding: 0; margin: 0 0 18px; min-width: 0; }
+.choices legend { font-weight: 700; font-size: 14px; margin-bottom: 8px; padding: 0; }
+.choices__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.choice { display: flex; gap: 10px; align-items: flex-start; min-height: 56px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; cursor: pointer; background: var(--surface); }
+.choice input { margin-top: 3px; width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--brand); }
+.choice span { display: flex; flex-direction: column; gap: 2px; }
+.choice small { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+.choice.is-on { border-color: var(--brand); background: var(--brand-50); }
+.choice:focus-within { outline: 3px solid var(--brand-100); outline-offset: 1px; }
+.structure { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.structure__class { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+.structure__groups { list-style: none; margin: 8px 0 0; padding: 8px 0 0 14px; border-top: 1px dashed var(--border); display: flex; flex-direction: column; gap: 6px; }
+.structure__row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.structure__row--group { font-size: 13.5px; }
+.structure__name { display: flex; flex-direction: column; flex: 1 1 180px; min-width: 0; }
+.structure__name .muted { font-size: 12.5px; }
+.structure__seats { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.input--seats { width: 96px; min-height: 40px; font-size: 16px; }
+.setup-manual { margin-top: 12px; }
+.setup-manual__body { margin-top: 12px; display: flex; flex-direction: column; gap: 16px; }
+.setup-stack { display: flex; flex-direction: column; gap: 16px; }
+.structure__more { margin-top: 6px; }
+.structure__more > summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--brand); padding: 6px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.structure__more > summary .muted { font-weight: 400; }

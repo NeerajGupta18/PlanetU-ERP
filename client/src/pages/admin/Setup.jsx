@@ -16,23 +16,22 @@ import { useDialogs } from '../../components/ui/Dialogs.jsx';
 import StaffImport from '../../components/campus/StaffImport.jsx';
 import { PROCESSES } from '../../config/processes.js';
 import { SWATCHES, applyBrandColor, whiteContrast } from '../../lib/brandTheme.js';
+import { CollegeStep, StructureStep } from '../../components/setup/CollegeSteps.jsx';
 
 const STEPS = PROCESSES.setup.steps;
 const labelOf = (key) => STEPS.find((s) => s.key === key)?.label;
 
 /** What each step asks for, in one line (the "Next:" hint under the step bar). */
 const ASK = {
-  profile: 'Check your institute\'s details, add your logo and pick your colour',
-  year: 'Set the first and last day of this academic year',
-  classes: 'Add the classes you teach and their divisions',
-  subjects: 'List the subjects of each class and who teaches them',
+  profile: 'Check your college\'s details, add your logo and colour, and set the academic year',
+  college: 'Tell us which classes you run, who runs the exams and your sections',
+  classes: 'Create your classes and subject groups from the Pune template, then check the seats',
   fees: 'Add the fee heads of each class (tuition, exam fee...)',
-  import: 'Bring in your students and staff from a spreadsheet',
-  invite: 'Send everyone their sign-in details',
+  people: 'Bring in your students and staff, then send everyone their sign-in details',
 };
 
 /**
- * Institute setup: the seven steps from an empty institute to its first class, with a progress bar. Each step is
+ * Institute setup: the five steps from an empty institute to its first class, with a progress bar. Each step is
  * one short form; "Save and continue" moves on, and any step can be opened again from the step bar.
  */
 export default function Setup() {
@@ -50,7 +49,7 @@ export default function Setup() {
     <>
       <PageHeader
         icon={Rocket} title="Set up your institute"
-        subtitle="Seven short steps from an empty institute to its first class. Your work is saved at every step, so you can stop and come back."
+        subtitle="Five short steps from an empty institute to its first class. Your work is saved at every step, so you can stop and come back."
         steps={data && !finished ? {
           process: 'setup', current,
           done: data.steps.filter((s) => s.done).map((s) => s.key),
@@ -65,13 +64,18 @@ export default function Setup() {
             {finished ? <Finished w={data} onOpen={go} /> : (
               <div className="setup-grid">
                 <div className="setup-main">
-                  {current === 'profile' && <ProfileStep w={data} onDone={done} />}
-                  {current === 'year' && <YearStep w={data} onDone={done} />}
-                  {current === 'classes' && <ClassesStep w={data} onDone={done} reload={reload} />}
-                  {current === 'subjects' && <SubjectsStep w={data} onDone={done} reload={reload} />}
+                  {/* 1. Your college: details, logo and colour, then the academic year (that one moves on) */}
+                  {current === 'profile' && <div className="setup-stack"><ProfileStep w={data} onDone={reload} embedded /><YearStep w={data} onDone={done} /></div>}
+                  {current === 'college' && <CollegeStep w={data} onDone={done} />}
+                  {current === 'classes' && (
+                    <StructureStep
+                      w={data} onDone={done}
+                      byHand={<><ClassesStep w={data} onDone={reload} reload={reload} embedded /><SubjectsStep w={data} onDone={reload} reload={reload} embedded /></>}
+                    />
+                  )}
                   {current === 'fees' && <FeesStep w={data} onDone={done} reload={reload} />}
-                  {current === 'import' && <ImportStep w={data} onDone={done} reload={reload} />}
-                  {current === 'invite' && <InviteStep w={data} onDone={done} reload={reload} />}
+                  {/* 5. People: import first, then invite (that one moves on) */}
+                  {current === 'people' && <div className="setup-stack"><ImportStep w={data} onDone={reload} reload={reload} embedded /><InviteStep w={data} onDone={done} reload={reload} /></div>}
                   <p className="setup-skip">
                     {nextKey
                       ? <button type="button" className="link-btn" onClick={() => go(nextKey)}>Skip for now: go to {labelOf(nextKey)}</button>
@@ -120,7 +124,7 @@ function StepActions({ busy, label = 'Save and continue', onClick, disabled, chi
 /* ------------------------------------------------------------------ 1. Profile and logo */
 
 
-function ProfileStep({ onDone, w }) {
+function ProfileStep({ onDone, w, embedded }) {
   const { refresh, institute } = useAuth();
   const savedColor = useRef(institute?.brandColor);
   savedColor.current = institute?.brandColor;
@@ -158,7 +162,7 @@ function ProfileStep({ onDone, w }) {
   };
 
   return (
-    <Card title={`Step 1: ${labelOf('profile')}`} icon={Building2}>
+    <Card title="Details, logo and colour" icon={Building2}>
       <form onSubmit={submit} noValidate>
         <FormError error={err} />
         <div className="fields">
@@ -190,7 +194,7 @@ function ProfileStep({ onDone, w }) {
             <span className="brand-preview__chip">Selected menu item</span>
           </div>
         </fieldset>
-        <StepActions busy={busy} />
+        <StepActions busy={busy} label={embedded ? 'Save details' : undefined} />
       </form>
     </Card>
   );
@@ -260,7 +264,7 @@ function YearStep({ w, onDone }) {
     try { await api.put('/admin/setup/year', { ...f, name: f.name || auto }); onDone(); } catch (ex) { setErr(ex); } finally { setBusy(false); }
   };
   return (
-    <Card title={`Step 2: ${labelOf('year')}`} icon={CalendarRange}>
+    <Card title="Academic year" icon={CalendarRange}>
       <form onSubmit={submit} noValidate>
         <FormError error={err} />
         <div className="fields">
@@ -278,7 +282,7 @@ function YearStep({ w, onDone }) {
 
 /* ------------------------------------------------------------------ 3. Classes and divisions */
 
-function ClassesStep({ w, onDone, reload }) {
+function ClassesStep({ w, onDone, reload, embedded }) {
   const { t } = useTenantConfig();
   const one = t('course', 'Class'); const many = t('courses', 'Classes');
   const list = useFetch('/admin/courses');
@@ -299,7 +303,7 @@ function ClassesStep({ w, onDone, reload }) {
   };
 
   return (
-    <Card title={`Step 3: ${labelOf('classes')}`} icon={School}>
+    <Card title="Classes and divisions" icon={School}>
       <DataTable
         caption={many} rows={list.data ? courses : null}
         columns={[
@@ -323,9 +327,9 @@ function ClassesStep({ w, onDone, reload }) {
           <button type="submit" className="btn btn--outline" disabled={busy || !f.code.trim()}><Plus size={15} aria-hidden="true" /> {busy ? 'Adding...' : `Add ${one.toLowerCase()}`}</button>
         </div>
       </form>
-      <StepActions label="Continue" onClick={onDone} disabled={!courses.length}>
+      {!embedded && <StepActions label="Continue" onClick={onDone} disabled={!courses.length}>
         {!courses.length && <span className="form-hint setup-why">Add at least one {one.toLowerCase()} to continue.</span>}
-      </StepActions>
+      </StepActions>}
     </Card>
   );
 }
@@ -349,7 +353,7 @@ function Divisions({ course, saved, onSaved }) {
 
 /* ------------------------------------------------------------------ 4. Subjects and faculty */
 
-function SubjectsStep({ w, onDone, reload }) {
+function SubjectsStep({ w, onDone, reload, embedded }) {
   const { t } = useTenantConfig();
   const { toast } = useDialogs();
   const courses = useFetch('/admin/courses');
@@ -376,14 +380,14 @@ function SubjectsStep({ w, onDone, reload }) {
 
   if (courses.data && !classes.length) {
     return (
-      <Card title={`Step 4: ${labelOf('subjects')}`} icon={Users2}>
+      <Card title="Subjects and teachers" icon={Users2}>
         <EmptyState title={`Add a ${t('course', 'class').toLowerCase()} first`} hint="Subjects are listed per class." action={{ label: `Go to ${labelOf('classes')}`, to: '/admin/setup?tab=classes' }} />
       </Card>
     );
   }
   const employees = staff.data?.employees || [];
   return (
-    <Card title={`Step 4: ${labelOf('subjects')}`} icon={Users2}>
+    <Card title="Subjects and teachers" icon={Users2}>
       <DataTable
         caption="Subjects" rows={courses.data ? w.settings.subjects : null}
         columns={[
@@ -421,7 +425,7 @@ function SubjectsStep({ w, onDone, reload }) {
           <button type="submit" className="btn btn--outline" disabled={busy || !f.name.trim() || !f.courseId}><Plus size={15} aria-hidden="true" /> {busy ? 'Adding...' : 'Add subject'}</button>
         </div>
       </form>
-      <StepActions label="Continue" onClick={onDone} />
+      {!embedded && <StepActions label="Continue" onClick={onDone} />}
     </Card>
   );
 }
@@ -442,7 +446,7 @@ function FeesStep({ w, onDone, reload }) {
 
   if (w.steps.find((s) => s.key === 'fees')?.off) {
     return (
-      <Card title={`Step 5: ${labelOf('fees')}`} icon={IndianRupee}>
+      <Card title={`Step 4: ${labelOf('fees')}`} icon={IndianRupee}>
         <EmptyState title="Fees are not switched on for your institute" hint="Nothing to do here. Ask PlanetU support if you want to collect fees in the app." />
         <StepActions label="Continue" onClick={onDone} />
       </Card>
@@ -464,7 +468,7 @@ function FeesStep({ w, onDone, reload }) {
   const plans = fees.data?.structures || null;
 
   return (
-    <Card title={`Step 5: ${labelOf('fees')}`} icon={IndianRupee}>
+    <Card title={`Step 4: ${labelOf('fees')}`} icon={IndianRupee}>
       <DataTable
         caption="Fee plans" rows={plans}
         columns={[
@@ -512,13 +516,13 @@ function FeesStep({ w, onDone, reload }) {
 
 /* ------------------------------------------------------------------ 6. Import students and staff */
 
-function ImportStep({ w, onDone, reload }) {
+function ImportStep({ w, onDone, reload, embedded }) {
   const { t } = useTenantConfig();
   const students = t('students', 'Students');
   const c = w.counts;
   return (
     <>
-      <Card title={`Step 6: ${labelOf('import')}`} icon={Upload}>
+      <Card title="Import students and staff" icon={Upload}>
         <p className="muted" style={{ marginTop: 0 }}>
           Fill in our template in Excel or Google Sheets, save it as CSV, and upload it. Every row is checked first and each problem
           is explained, so nothing is saved until the file is right.
@@ -542,11 +546,13 @@ function ImportStep({ w, onDone, reload }) {
         </div>
       </Card>
       <StaffImport onImported={reload} />
-      <Card>
-        <StepActions label="Continue" onClick={onDone}>
-          {!(c.students > 0 && c.staff > 0) && <span className="form-hint setup-why">You can continue now and import later.</span>}
-        </StepActions>
-      </Card>
+      {!embedded && (
+        <Card>
+          <StepActions label="Continue" onClick={onDone}>
+            {!(c.students > 0 && c.staff > 0) && <span className="form-hint setup-why">You can continue now and import later.</span>}
+          </StepActions>
+        </Card>
+      )}
     </>
   );
 }
@@ -564,7 +570,7 @@ function InviteStep({ w, onDone, reload }) {
   };
   const parents = hasModule('parent_portal');
   return (
-    <Card title={`Step 7: ${labelOf('invite')}`} icon={Mail}>
+    <Card title="Send sign-in details" icon={Mail}>
       <p style={{ marginTop: 0 }}>
         Each staff member gets an email with their login ID and a link to choose a password (the link works for 7 days).
         {parents ? ' Parents whose email is on a student\'s record get the same, to follow their child.' : ''} Nobody gets a second invite.
@@ -638,11 +644,11 @@ function Finished({ w, onOpen }) {
   }
   return (
     <Card title="Your institute is ready for its first class" icon={CheckCircle2}>
-      <p style={{ marginTop: 0 }}>Every setup step is done. Next, build the weekly timetable so teachers see today's lectures, then take the first attendance.</p>
+      <p style={{ marginTop: 0 }}>Every setup step is done. Next, open the Admission desk to start this year's admissions.</p>
       <div className="form-actions" style={{ justifyContent: 'flex-start' }}>
         <button type="button" className="btn btn--outline" onClick={() => onOpen('profile')}>Review the setup</button>
-        {hasModule('timetable') && <Link className="btn btn--primary" to="/admin/timetable">Build the timetable <ArrowRight size={15} aria-hidden="true" /></Link>}
-        {!hasModule('timetable') && <Link className="btn btn--primary" to="/admin/dashboard">Go to the dashboard <ArrowRight size={15} aria-hidden="true" /></Link>}
+        {hasModule('admissions') && <Link className="btn btn--primary" to="/admin/admissions">Start admissions <ArrowRight size={15} aria-hidden="true" /></Link>}
+        {!hasModule('admissions') && <Link className="btn btn--primary" to="/admin/dashboard">Go to Home <ArrowRight size={15} aria-hidden="true" /></Link>}
       </div>
     </Card>
   );
