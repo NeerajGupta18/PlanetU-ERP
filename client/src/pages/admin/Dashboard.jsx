@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  CalendarDays, ClipboardCheck, GraduationCap, Inbox, LayoutDashboard, LayoutGrid, ListTodo, Megaphone, MessageSquareText, Percent, Receipt, Upload, UserPlus, Users2, Wallet, Zap,
+  CalendarDays, ClipboardCheck, IdCard, GraduationCap, Inbox, LayoutDashboard, LayoutGrid, ListTodo, Megaphone, MessageSquareText, Percent, Receipt, Upload, UserPlus, Users2, Wallet, Zap,
 } from 'lucide-react';
 import { useFetch } from '../../hooks/useFetch.js';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -14,6 +14,8 @@ import { LineChart } from '../../components/ui/Charts.jsx';
 import { Funnel, Heatmap, PairedBars, Ring, StackedBar } from '../../components/dash/Charts.jsx';
 import { Freshness, KpiCard, KpiGrid, KpiLoading, useDashboard } from '../../components/dash/KpiCard.jsx';
 import AttentionList from '../../components/campus/AttentionList.jsx';
+import DeskStrip from '../../components/dash/DeskStrip.jsx';
+import { canOpenOffice } from '../../config/staffAreas.js';
 import SetupChecklist from '../../components/campus/SetupChecklist.jsx';
 import { EVENT_TYPES } from '../../utils/eventTypes.js';
 import { fmtEventDates, fmtLong, todayISO } from '../../utils/dates.js';
@@ -53,6 +55,34 @@ function attentionItems(d, has, t) {
   return items;
 }
 
+/**
+ * One button per desk, each with the single number that matters today. Staff see only the desks their roles open.
+ * Every number is the same figure the cards below (and the desk's own page) show.
+ */
+function deskItems(d, has, t, office) {
+  const o = d.overview; const a = d.kpis?.approvals || {};
+  const open = (to) => !office || canOpenOffice(office, to);
+  const out = [];
+  if (has('admissions') && open('/admin/admissions')) {
+    const review = a.application || 0; const enrol = d.today?.applicationsToEnrol || 0;
+    out.push({ title: 'Admission desk', to: '/admin/admissions', icon: ClipboardCheck, tone: review || enrol ? 'warn' : 'brand',
+      line: review || enrol ? [review && `${review} to review`, enrol && `${enrol} to enrol`].filter(Boolean).join(', ') : 'Nothing waiting' });
+  }
+  if (has('fees') && o.money && open('/admin/fees')) {
+    out.push({ title: 'Fee counter', to: '/admin/fees', icon: Wallet, tone: 'good', line: `${inr0(o.money.collectedToday || 0)} collected today` });
+  }
+  if (has('exams') && o.academics && open('/admin/exams')) {
+    const ac = o.academics;
+    out.push({ title: 'Exam cell', to: '/admin/exams', icon: GraduationCap, tone: ac.papersPending ? 'warn' : 'brand',
+      line: ac.papersPending ? `${plural(ac.papersPending, 'paper')} waiting for marks` : ac.readyToPublish ? `${plural(ac.readyToPublish, 'exam')} ready to publish` : 'Nothing waiting' });
+  }
+  if (has('id_cards') && o.idCards && open('/admin/id-cards')) {
+    const m = o.idCards.photoMissing;
+    out.push({ title: 'ID card desk', to: '/admin/id-cards', icon: IdCard, tone: m ? 'warn' : 'good', line: m ? `${plural(m, 'photo')} missing` : `${o.idCards.active} cards ready` });
+  }
+  return out;
+}
+
 function DashboardView({ d, loading, onRefresh }) {
   const { office } = useAuth();
   const { hasModule, t, tenant } = useTenantConfig();
@@ -68,10 +98,11 @@ function DashboardView({ d, loading, onRefresh }) {
   return (
     <CollapsibleCards>
       <PageHeader
-        icon={LayoutDashboard} title={office ? 'Institute overview' : 'Dashboard'} subtitle={`${d.institute.name}  |  ${fmtLong(todayISO())}`}
+        icon={LayoutDashboard} title={office ? 'Institute overview' : 'Home'} subtitle={`${d.institute.name}  |  ${fmtLong(todayISO())}`}
         next={top ? { text: top.title, to: top.link } : setupNext || 'nothing is waiting, all clear for today'}
       />
       <Freshness at={d.generatedAt} loading={loading} onRefresh={onRefresh} />
+      <DeskStrip items={deskItems(d, hasModule, t, office)} />
       {setup && <SetupChecklist wizard={setup} />}
 
       <YearJourney journey={o.journey} pulse={o.pulse} canSetYear={!office} />

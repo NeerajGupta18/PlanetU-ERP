@@ -3,7 +3,7 @@ User guide: Fee office and other office staff
 
 Who this is for
 Accountant, principal, librarian, gate security and head of department. You sign in as Employee.
-You see only the pages of your role. The admin gives roles under Staff, then Staff roles.
+You see only the pages of your role. The admin gives roles under Settings, then Staff, then Staff roles.
 
 Signing in
 Institute code, choose Employee, your employee ID and password, tick "I'm not a robot".

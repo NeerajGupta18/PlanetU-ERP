@@ -3,7 +3,7 @@
  * call; this only decides what the menu shows and which /admin pages open for an employee with staff roles.
  */
 const AREA_OF = {
-  dashboard: 'dashboard', approvals: 'approvals', admissions: 'admissions', students: 'students', certificates: 'certificates',
+  dashboard: 'dashboard', approvals: 'approvals', admissions: 'admissions', students: 'students', 'id-cards': 'students', certificates: 'certificates',
   courses: 'academics', timetable: 'academics', calendar: 'academics', attendance: 'attendance', exams: 'exams',
   assignments: 'coursework', quizzes: 'coursework', learning: 'coursework', fees: 'fees', payroll: 'payroll',
   employees: 'staff', departments: 'staff', leave: 'leave', library: 'library', assets: 'assets', hostel: 'hostel',

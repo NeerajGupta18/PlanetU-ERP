@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { AlertTriangle, Award, CalendarDays, Clock, FileText, LayoutDashboard, MapPin, Megaphone, Percent, ScanLine, Video } from 'lucide-react';
+import { AlertTriangle, Award, CalendarDays, Clock, FileText, GraduationCap, IdCard, LayoutDashboard, MapPin, Megaphone, Percent, ScanLine, UserRound, Video, Wallet } from 'lucide-react';
+import DeskStrip from '../../components/dash/DeskStrip.jsx';
 import { useFetch } from '../../hooks/useFetch.js';
 import { useTenantConfig } from '../../hooks/useTenantConfig.js';
 import { Badge, Card, PageBanner, CollapsibleCards } from '../../components/ui/Ui.jsx';
@@ -60,6 +61,15 @@ function DashboardView({ d, loading, reload }) {
       />
 
       <Freshness at={d.generatedAt} loading={loading} onRefresh={reload} />
+      <DeskStrip
+        label="Quick actions"
+        items={[
+          showFees && { title: 'Pay fees', to: '/student/fees', icon: Wallet, tone: d.fees.outstanding > 0 ? 'warn' : 'good', line: d.fees.outstanding > 0 ? `${inr0(d.fees.outstanding)} to pay` : 'All paid' },
+          hasModule('exams') && { title: 'Exams and results', to: '/student/results', icon: GraduationCap, line: examIn !== null ? `Next exam in ${plural(examIn, 'day')}` : 'Marks and report cards' },
+          hasModule('id_cards') && { title: 'My ID card', href: '/api/student/id-card.pdf', icon: IdCard, line: 'Download to print or show' },
+          { title: 'My admission', to: '/student/profile', icon: UserRound, line: 'Details and documents' },
+        ]}
+      />
 
       <KpiGrid>
         <KpiCard

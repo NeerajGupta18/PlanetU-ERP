@@ -43,6 +43,11 @@ describe('Dashboard figures reconcile with their detail pages', () => {
     assert.equal(o.glance.students, all.length);
     assert.equal(o.glance.active, all.filter((s) => s.status === 'Active').length);
   });
+  it('the ID card desk numbers equal the active students on the Students page and their photos', async () => {
+    const active = (await get('/api/admin/students?status=Active', admin)).body.students;
+    assert.equal(o.idCards.active, active.length);
+    assert.equal(o.idCards.photoMissing, active.filter((s) => !s.photoFileId).length);
+  });
   it('employees equal the Employees page, split into teaching and non-teaching', async () => {
     const all = (await get('/api/admin/employees', admin)).body.employees;
     assert.equal(o.glance.employees, all.length);

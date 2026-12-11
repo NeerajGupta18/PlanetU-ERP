@@ -56,7 +56,7 @@ export const HELP = [
   {
     id: 'setup', who: ['admin'], title: 'Set up your institute (first day)', to: '/admin/setup',
     steps: [
-      'Open "Set up your institute" (under Office). The bar at the top shows how far you are. Your work is saved at every step.',
+      'Open "Set up your institute" (under Settings). The bar at the top shows how far you are. Your work is saved at every step.',
       'Go through the seven steps: profile and logo, academic year, classes and divisions, subjects and teachers, fee heads and plans, import students and staff, invite people.',
       'To import, download the Template, fill it in Excel or Google Sheets, save it as CSV and upload it. "Check before import" shows each bad row and how to fix it. Nothing is saved until you confirm.',
       'Want to try things first? Turn on Sample data: it adds one made-up class you can remove later with one click.',
@@ -83,9 +83,18 @@ export const HELP = [
     ],
   },
   {
+    id: 'id-cards', who: ['admin', 'area:students'], title: 'Print ID cards', module: 'id_cards', to: '/admin/id-cards',
+    steps: [
+      'Open ID card desk in the menu. Students still missing a photo are at the top.',
+      'Choose Add photo next to a student and pick a clear passport-style photo (JPG or PNG).',
+      'Once the photo is in, the card shows Ready. Choose Print card to open it as a PDF and print it.',
+      'Filter by class or division to work through one class at a time.',
+    ],
+  },
+  {
     id: 'staff-roles', who: ['admin'], title: 'Give office staff their roles', to: '/admin/staff-roles',
     steps: [
-      'Open Staff roles (under Staff).',
+      'Open Staff roles (under Settings, then Staff).',
       'Choose the employee and the role, for example Accountant or Librarian. A head of department also needs a department.',
       'They sign in with their normal employee login and see only the pages of their role.',
     ],

@@ -15,6 +15,7 @@ import crypto from 'node:crypto';
 import { q, switchTenant, withTx } from './pool.js';
 import { nextNumber } from './series.js';
 import { provisionTenant } from '../services/tenant.service.js';
+import { DEMO_MODULES } from '../config/modules.js';
 import {
   DEMO_PASSWORDS, DEMO_TENANTS, DIVISIONS, divisionCourse, rosterFor,
 } from './demo-data.js';
@@ -253,7 +254,7 @@ async function seedApplicants(courseId) {
 
 async function seedTenant(spec, hashes) {
   const { tenantId } = await provisionTenant({
-    code: spec.code, name: spec.name, type: spec.type, shortName: spec.shortName, plan: 'demo',
+    code: spec.code, name: spec.name, type: spec.type, shortName: spec.shortName, plan: 'demo', modules: DEMO_MODULES[spec.type],
     settings: { demo: true }, admin: { ...spec.admin, password: DEMO_PASSWORDS.admin },
   });
   await switchTenant(tenantId);

@@ -81,6 +81,7 @@ const ParentHome = lazy(() => import('./pages/parent/Home.jsx'));
 const Support = lazy(() => import('./pages/shared/Support.jsx'));
 const EmployeeSupport = lazy(() => import('./pages/employee/Support.jsx'));
 const AdminStudents = lazy(() => import('./pages/admin/Students.jsx'));
+const AdminIdCards = lazy(() => import('./pages/admin/IdCards.jsx'));
 const AdminStudentImport = lazy(() => import('./pages/admin/StudentImport.jsx'));
 const AdminFees = lazy(() => import('./pages/admin/Fees.jsx'));
 const StudentFees = lazy(() => import('./pages/student/Fees.jsx'));
@@ -205,6 +206,7 @@ export default function App() {
             <Route path="students" element={<AdminStudents />} />
             <Route path="students/import" element={<AdminStudentImport />} />
           </Route>
+          <Route element={<ModuleGate module="id_cards" />}><Route path="id-cards" element={<AdminIdCards />} /></Route>
           <Route element={<ModuleGate module="fees" />}><Route path="fees" element={<AdminFees />} /></Route>
           <Route element={<ModuleGate module="notices" />}><Route path="notices" element={<AdminNotices />} /></Route>
           <Route element={<ModuleGate module="certificates" />}><Route path="certificates" element={<AdminCertificates />} /></Route>
