@@ -298,6 +298,11 @@ export async function adminOverview(modules, tenantType, marked, { today = toISO
   out.money = has('fees') ? await money(today) : null;
   out.attendance = has('attendance') ? await attendanceBlock(today, marked) : null;
   out.academics = has('exams') ? await academics() : null;
+  // The ID card desk: a card can be printed once the student has a photo
+  out.idCards = has('id_cards') && has('students')
+    ? (await q(`select count(*)::int as active, count(*) filter (where photo_file_id is null)::int as "photoMissing"
+                from students where status = 'Active'`)).rows[0]
+    : null;
   const waiting = await approvalCounts(modules);
   const counts = has('admissions') ? (await board()).counts : null;
   out.decisions = {
