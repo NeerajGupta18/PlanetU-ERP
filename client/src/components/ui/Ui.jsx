@@ -114,19 +114,22 @@ const CollapseContext = createContext(false);
 export function CollapsibleCards({ children }) {
   return <CollapseContext.Provider value>{children}</CollapseContext.Provider>;
 }
-const COLLAPSE_KEY = 'planetu.collapsed';
-const readClosed = (key) => { try { return !!JSON.parse(localStorage.getItem(COLLAPSE_KEY) || '{}')[key]; } catch { return false; } };
-const saveClosed = (key, v) => {
-  try { const m = JSON.parse(localStorage.getItem(COLLAPSE_KEY) || '{}'); if (v) m[key] = 1; else delete m[key]; localStorage.setItem(COLLAPSE_KEY, JSON.stringify(m)); } catch { /* private mode: the card still opens and closes */ }
+// Collapsible cards start closed at each sign-in; the ones opened are remembered for this visit only (session storage,
+// which sign-in and sign-out wipe). The old device-wide memory is no longer used.
+const OPEN_KEY = 'planetu.cards.open';
+const readOpen = (key) => { try { return !!JSON.parse(sessionStorage.getItem(OPEN_KEY) || '{}')[key]; } catch { return false; } };
+const saveOpen = (key, v) => {
+  try { const m = JSON.parse(sessionStorage.getItem(OPEN_KEY) || '{}'); if (v) m[key] = 1; else delete m[key]; sessionStorage.setItem(OPEN_KEY, JSON.stringify(m)); } catch { /* private mode: the card still opens and closes */ }
 };
+try { localStorage.removeItem('planetu.collapsed'); } catch { /* storage unavailable */ }
 
 export function Card({ title, icon: Icon, action, children, className = '', collapsible }) {
   const inDashboard = useContext(CollapseContext);
   const can = (collapsible ?? inDashboard) && !!title;
   // The remembered state is per card name, ignoring counts such as "To do (4)"
   const key = typeof title === 'string' ? title.replace(/\s*\(.*\)\s*$/, '') : null;
-  const [closed, setClosed] = useState(() => (can && key ? readClosed(key) : false));
-  const toggle = () => setClosed((c) => { if (key) saveClosed(key, !c); return !c; });
+  const [closed, setClosed] = useState(() => (can ? !(key && readOpen(key)) : false));
+  const toggle = () => setClosed((c) => { if (key) saveOpen(key, c); return !c; });
   const heading = <>{Icon && <Icon size={17} />} {title}</>;
   return (
     <section className={`card ${className} ${can ? 'card--collapsible' : ''} ${can && closed ? 'is-closed' : ''}`}>
