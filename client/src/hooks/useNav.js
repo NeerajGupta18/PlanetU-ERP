@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useTenantConfig } from './useTenantConfig.js';
 import { MENU_TREE } from '../config/menu.config.js';
 import { officeGrant } from '../config/staffAreas.js';
+import { useLang } from '../i18n/lang.js';
 
 /** True when `pathname` is the page `to` or one of its detail pages. */
 export const onPage = (pathname, to) => pathname === to || pathname.startsWith(`${to}/`);
@@ -21,9 +22,10 @@ export function useNav() {
   const { user, tenant, office, classTeacher } = useAuth();
   const { hasModule, t } = useTenantConfig();
   const locked = Boolean(tenant?.billingLocked);
+  const { lang, L } = useLang(user?.role);
 
   return useMemo(() => {
-    const label = (m) => (m.term ? t(m.term[0], m.term[1]) : m.label);
+    const label = (m) => L(m.term ? t(m.term[0], m.term[1]) : m.label);
     const visible = (m) => hasModule(m.module) && (!locked || m.to === '/admin/billing');
 
     /** Turns one menu link into its sidebar form, or null when nothing in it is switched on. */
@@ -39,7 +41,7 @@ export function useNav() {
     const add = (entries, keep = (x) => x) => entries.forEach((entry) => {
       if (entry.group) {
         const items = entry.items.map((m) => build(m, entry.group)).filter(Boolean).map(keep).filter(Boolean);
-        if (items.length) tree.push({ ...entry, items });
+        if (items.length) tree.push({ ...entry, group: L(entry.group), items });
       } else {
         const item = build(entry, null);
         const kept = item && keep(item);
@@ -81,5 +83,5 @@ export function useNav() {
     return { tree, flat, links };
     // hasModule / t are recreated each render but only depend on tenant
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.role, tenant, locked, office, classTeacher]);
+  }, [user?.role, tenant, locked, office, classTeacher, lang]);
 }

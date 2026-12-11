@@ -1596,3 +1596,8 @@ a.banner__next:hover { text-decoration: underline; }
 .verify dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; text-align: left; margin: 16px 0 0; }
 .verify dt { color: var(--muted); font-size: 13px; }
 .verify dd { margin: 0; font-weight: 600; }
+/* English / मराठी switch for students and parents (Phase 6) */
+.langswitch { min-height: 44px; min-width: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.langswitch:hover { background: var(--brand-50); border-color: var(--brand-100); }
+.toolbar__filters .check-row input { min-width: 0; width: 20px; height: 20px; padding: 0; }
+.toolbar__filters .check-row { min-height: 44px; }
