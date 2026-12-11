@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Award, CalendarCheck, CalendarClock, Clock, FileText, MapPin, Megaphone, Sun, Video, Wallet } from 'lucide-react';
+import { Award, CalendarCheck, CalendarClock, Clock, FileText, GraduationCap, MapPin, Megaphone, Sun, UserRound, Video, Wallet } from 'lucide-react';
+import DeskStrip from '../../components/dash/DeskStrip.jsx';
 import { useFetch } from '../../hooks/useFetch.js';
 import { useTenantConfig } from '../../hooks/useTenantConfig.js';
 import { api } from '../../api/http.js';
@@ -96,6 +97,15 @@ function MyChildToday({ d, kids, selected, onPick, busy, reload }) {
         steps={{ process: 'family', current: d.next.step, done: ['invite', 'signin', ...(d.next.step === 'today' ? [] : ['today'])], next }}
       />
       <Freshness at={d.generatedAt} loading={busy} onRefresh={reload} />
+      <DeskStrip
+        label="Quick actions"
+        items={[
+          fees && { title: 'Pay fees', to: '/student/fees', icon: Wallet, tone: owes ? 'warn' : 'good', line: owes ? `${inr0(fees.outstanding)} to pay` : 'All paid' },
+          hasModule('exams') && { title: 'Results', to: '/student/results', icon: GraduationCap, line: 'Marks and report cards' },
+          hasModule('attendance') && { title: 'Attendance', to: '/student/attendance', icon: CalendarCheck, line: 'Day by day' },
+          { title: 'Child profile', to: '/student/profile', icon: UserRound, line: 'Details and documents' },
+        ]}
+      />
 
       <div className="myday">
         <Card title="Today's classes" icon={Clock} action={hasModule('timetable') ? <Link to="/student/timetable" className="btn btn--outline btn--sm">Timetable</Link> : null}>
