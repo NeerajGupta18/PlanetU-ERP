@@ -24,6 +24,10 @@ Phases (one branch and one pull request each, in order):
 - 5 Exam form: three modes (board, affiliated university, autonomous), eligibility rules, exam fee, approval, hall ticket with QR, board export. Migration expected.
 - 6 ID cards and finish: student and staff cards, QR check page, PVC single-card and A4 10-up print formats, reissue log; Marathi labels; guides and demo script.
 
+Status: Phases 0 to 4 merged. Phase 5 (exam forms, hall tickets, migration 037) and Phase 6 (ID cards, Marathi labels, guides, migration 038) are on their branches for review.
+- Phase 5 adds: Exam cell, Exam forms (rounds with mode board/university/autonomous, eligibility from attendance and dues, exam fee into student fees, approval, seat numbers, hall tickets with QR, CSV list for the board or university). Public check page /verify/:code/:kind/:token.
+- Phase 6 adds: ID card desk for students and staff (PVC and A4 10-up), card register with reissue and cancel, QR check, staff photo and blood group, English/Marathi switch for students and parents (client/src/i18n).
+
 How delivery works now (overrides "HOW A DAY RUNS" steps 6 and 7 below):
 - Build on a branch named `phase-N-<short-name>`, run `npm run db:setup` and the full test suite, push the branch and open a pull request.
 - Do NOT merge. Neeraj reviews and merges on GitHub; Render then deploys from `main`.

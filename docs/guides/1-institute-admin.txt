@@ -20,8 +20,8 @@ Your home page
 - Every process page has a step bar that shows where you are and one button for what to do next.
 
 First day: set up the institute
-1. Open Office, then "Set up your institute".
-2. Go through the seven steps: profile and logo, academic year, classes and divisions, subjects and teachers, fee heads and plans, import students and staff, invite people.
+1. Open Settings, then "Set up your institute".
+2. Go through the five steps: profile and year, what your college runs (junior college, degree, aided, unaided, exam body), classes with ready Pune templates and seats, fees, and people.
 3. To import, download the Template, fill it in Excel or Google Sheets, save it as CSV and upload it.
 4. "Check before import" lists each bad row and says how to fix it. Nothing is saved until you confirm.
 5. To try things first, turn on Sample data. It adds one made-up class, which you can remove later with one click.
@@ -83,3 +83,37 @@ The dashboard is your first screen. From the top down:
 - At a glance, Money, Attendance, Academics and Decisions: tap any card to open the page behind it. The card's number matches that page.
 - Departments compared: attendance, fees and results side by side. Open a row to go deeper.
 The figures can be up to a minute old. "Updated" shows when they were read, and Refresh reads them again.
+
+The menu by desk
+The menu follows the college office: Admission desk, Fee counter, Exam cell, ID card desk, then Settings.
+Other modules (library, hostel, transport and more) sit in "More modules" and are switched on by PlanetU when you need them.
+
+Admission desk: CAP list and seats (junior college)
+1. Admissions, "CAP or quota list". Upload the allotment list from the state CAP portal (CSV). "Check the list" shows each row first.
+2. Every student on the list gets a link to fill a short 3-step form on the phone.
+3. "Seats and groups" shows the seat matrix. "Allot groups" gives subject groups by merit within the seat limits.
+4. Open a student and download the admission letter.
+
+Fee counter: freeship, concessions and receipts
+- Category rules: for example SC, Tuition, 100%, the government pays (post-matric freeship). Make the rules before you charge a fee plan.
+- Government share: what the government still owes for each student. When the MahaDBT money arrives, tick the students and "Mark received" with the bank reference.
+- Receipts are numbered per section and year (A/2026-27/00001 for aided, U/... for unaided).
+- Only the admin can cancel a receipt (All payments, Cancel). Give the reason and any refund. It stays in the cancelled register.
+- No-dues certificate: in a student's fees, once nothing is owed.
+
+Exam cell: exam forms and hall tickets
+1. Exam forms, "Open exam forms". Name, classes, and who runs the exam: HSC Board, the university, or the college.
+2. Dates, exam fee and late fee. Then the rules: minimum attendance, and whether other fees must be paid first.
+3. Students fill the form on their phone, or choose "Fill for the whole class". Anyone not eligible is listed with the reason.
+   Only the admin can allow a student who does not meet the rules, and must write why.
+4. The exam fee goes into the student's fees. Approve the forms that are paid ("Approve N" on the step bar).
+5. HSC Board or university: "Download the list" and upload it on their portal. They issue the hall tickets.
+   College-run exam: approved students get seat numbers. Set the paper dates, then "Print hall tickets" (two per A4 page).
+   The QR code on each hall ticket opens a page that says whether it is real.
+
+ID card desk
+1. Students or Staff tab. Add any missing photos from the list (staff also get a blood group).
+2. Choose how you print: PVC card printer (front then back for each card) or A4 sheet with 10 cards (a page of fronts, then a page of backs; print both sides on the long edge, laminate and cut).
+3. Tick people, or "Tick all", then "Print N cards". Each card gets a number and a QR code on the back.
+4. Lost or damaged card: Reissue, choose why, and add a fee if you charge one (it goes into the student's fees). The old card then shows as not valid when scanned.
+5. Card register: every card printed, with who issued it and why.
