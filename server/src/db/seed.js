@@ -263,6 +263,9 @@ async function seedTenant(spec, hashes) {
   // The demo institutes are already through the setup wizard (contact details and academic year in place)
   const now = new Date(); const y = now.getMonth() >= 5 ? now.getFullYear() : now.getFullYear() - 1;
   const setup = { academicYear: { name: `${y}-${String(y + 1).slice(2)}`, start: `${y}-06-01`, end: `${y + 1}-04-30` } };
+  // What each demo runs (setup step 2): Horizon is an SPPU-affiliated unaided degree college, MIT-WPU runs its own exams
+  if (spec.type === 'college') setup.college = { levels: ['degree'], sections: ['unaided'], examBody: { degree: 'affiliated' }, university: 'SPPU' };
+  if (spec.type === 'university') setup.college = { levels: ['degree'], sections: ['unaided'], examBody: { degree: 'autonomous' }, university: '' };
   await q(
     `update institute_profiles set tagline = $1, email = $2, website = $3, details = $4, stakeholders = $5,
        authorized_persons = $6, documents = $7, beneficiaries = $8, stamp = $9, address = $10, city = $11, phone = $12`,

@@ -14,7 +14,7 @@ export default function StudentImport() {
   const students = t('students', 'Students').toLowerCase();
   const input = useRef(null);
   const fromSetup = useSearchParams()[0].get('from') === 'setup';
-  const back = fromSetup ? { to: '/admin/setup?tab=import', label: 'Back to setup' } : { to: '/admin/students', label: `Back to ${students}` };
+  const back = fromSetup ? { to: '/admin/setup?tab=people', label: 'Back to setup' } : { to: '/admin/students', label: `Back to ${students}` };
   const [file, setFile] = useState(null);
   const [opts, setOpts] = useState({ createLogins: true, sendEmails: true });
   const [stage, setStage] = useState('choose'); // choose | preview | done
@@ -210,7 +210,7 @@ function Done({ r, students, onAgain, fromSetup }) {
       <div className="form-actions" style={{ justifyContent: 'flex-start' }}>
         <button type="button" className="btn btn--outline" onClick={report}><Download size={14} /> Download the import report</button>
         {fromSetup
-          ? <Link to="/admin/setup?tab=import" className="btn btn--primary"><ArrowLeft size={15} /> Back to setup</Link>
+          ? <Link to="/admin/setup?tab=people" className="btn btn--primary"><ArrowLeft size={15} /> Back to setup</Link>
           : <Link to="/admin/students" className="btn btn--primary"><Users2 size={15} /> View {students}</Link>}
         <button type="button" className="btn btn--outline" onClick={onAgain}>Import another file</button>
       </div>

@@ -21,7 +21,8 @@ describe('process steps', () => {
   });
 
   it('keeps the agreed step counts and end points', () => {
-    assert.equal(processSteps('setup').length, 7);
+    // PlanetU College: five setup steps, ending with people (students, staff and their logins)
+    assert.deepEqual(processSteps('setup').map((s) => s.key), ['profile', 'college', 'classes', 'fees', 'people']);
     assert.equal(processSteps('admissions').at(-1).label, 'Enrolled');
     assert.equal(processSteps('fees').at(-1).label, 'Day-end summary');
     assert.equal(processSteps('exams').at(-1).label, 'Report cards');

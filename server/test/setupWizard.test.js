@@ -66,8 +66,8 @@ describe('setup wizard', () => {
   it('starts a brand-new institute at step 1 with nothing done but the module-free steps', async () => {
     const { status, body: w } = await call('GET', '/api/admin/setup', admin);
     assert.equal(status, 200);
-    assert.equal(w.total, 7);
-    assert.deepEqual(w.steps.map((s) => s.key), ['profile', 'year', 'classes', 'subjects', 'fees', 'import', 'invite']);
+    assert.equal(w.total, 5);
+    assert.deepEqual(w.steps.map((s) => s.key), ['profile', 'college', 'classes', 'fees', 'people']);
     assert.equal(w.current, 'profile');
     assert.equal(step(w, 'profile').done, false);
     assert.equal(step(w, 'classes').done, false);
@@ -107,25 +107,86 @@ describe('setup wizard', () => {
     assert.equal(body.institute.setup.logo, undefined, 'the picture itself is not sent with the profile');
   });
 
-  it('step 1 is done once address, phone and email are in', async () => {
+  it('step 1 still waits for the academic year once address, phone and email are in', async () => {
     await call('PUT', '/api/admin/institute', admin, { name: 'Wizard Test College', address: '1 College Road', phone: '9876543210', email: `office@${RUN}.example` });
     const { body: w } = await call('GET', '/api/admin/setup', admin);
-    assert.equal(step(w, 'profile').done, true);
-    assert.equal(w.current, 'year');
+    assert.equal(step(w, 'profile').done, false);
+    assert.match(step(w, 'profile').summary, /academic year/);
+    assert.equal(w.current, 'profile');
   });
 
-  it('step 2: checks the academic year dates and names it', async () => {
+  it('step 1: checks the academic year dates and names it, and is then done', async () => {
     assert.equal((await call('PUT', '/api/admin/setup/year', admin, { start: '2026-06-01', end: '2026-05-01' })).status, 400);
     assert.equal((await call('PUT', '/api/admin/setup/year', admin, { start: '2026-06-01', end: '2028-06-01' })).status, 400);
     const ok = await call('PUT', '/api/admin/setup/year', admin, { start: '2026-06-01', end: '2027-04-30' });
     assert.equal(ok.status, 200);
     assert.equal(ok.body.academicYear.name, '2026-27');
     const { body: w } = await call('GET', '/api/admin/setup', admin);
-    assert.equal(step(w, 'year').done, true);
+    assert.equal(step(w, 'profile').done, true);
+    assert.equal(w.current, 'college');
+  });
+
+  it('step 2: what the college runs, with clear messages for a wrong choice', async () => {
+    assert.equal((await call('PUT', '/api/admin/setup/college', admin, { levels: [], sections: ['aided'] })).status, 400);
+    assert.equal((await call('PUT', '/api/admin/setup/college', admin, { levels: ['junior'], sections: ['private'] })).status, 400);
+    const badBody = await call('PUT', '/api/admin/setup/college', admin, { levels: ['degree'], sections: ['aided'], examBody: { degree: 'hsc_board' } });
+    assert.equal(badBody.status, 400);
+    assert.match(badBody.body.message, /affiliated university or autonomous/);
+    const ok = await call('PUT', '/api/admin/setup/college', admin, { levels: ['junior', 'degree'], sections: ['aided', 'unaided'], examBody: { degree: 'affiliated' } });
+    assert.equal(ok.status, 200);
+    assert.deepEqual(ok.body.college.examBody, { junior: 'hsc_board', degree: 'affiliated' });
+    assert.equal(ok.body.college.university, 'SPPU', 'an affiliated degree college defaults to SPPU');
+    const { body: w } = await call('GET', '/api/admin/setup', admin);
+    assert.equal(step(w, 'college').done, true);
+    assert.match(step(w, 'college').summary, /Junior college and Degree, aided and unaided/);
+  });
+
+  it('step 3: the Pune template makes the classes, sections and subject groups, and never twice', async () => {
+    assert.equal((await call('POST', '/api/admin/setup/template', admin, {})).status, 400);
+    const r = await call('POST', '/api/admin/setup/template', admin, { streams: ['science', 'commerce'], programmes: ['bca'] });
+    assert.equal(r.status, 201);
+    // 2 streams x XI and XII x aided and unaided = 8, plus BCA FY, SY, TY (unaided only) = 3
+    assert.equal(r.body.created, 11);
+    assert.equal(r.body.groups, 2 * 2 * (4 + 3));
+    const s = r.body.structure;
+    const xiSciA = s.find((c) => c.code === 'XI-SCI-A');
+    assert.deepEqual([xiSciA.level, xiSciA.stream, xiSciA.section, xiSciA.seats], ['junior', 'Science', 'aided', 120]);
+    const bifocal = xiSciA.groups.find((g) => /Computer Science/.test(g.name));
+    assert.deepEqual([bifocal.kind, bifocal.seats], ['bifocal', 50]);
+    assert.equal(xiSciA.groups.find((g) => g.name === 'Maths and Biology').seats, null, 'a general group has no limit of its own');
+    assert.deepEqual(s.filter((c) => c.stream === 'BCA').map((c) => c.section), ['unaided', 'unaided', 'unaided']);
+    const again = await call('POST', '/api/admin/setup/template', admin, { streams: ['science', 'commerce'], programmes: ['bca'] });
+    assert.deepEqual([again.body.created, again.body.kept, again.body.groups], [0, 11, 0]);
+  });
+
+  it('step 3: seats are edited in one go, and a bad number is refused with nothing changed', async () => {
+    const { body } = await call('GET', '/api/admin/setup/structure', admin);
+    assert.ok(body.templates.streams.some((x) => x.name === 'Arts'));
+    const c = body.structure.find((x) => x.code === 'XI-COM-U');
+    const g = c.groups[0];
+    const bad = await call('PUT', '/api/admin/setup/seats', admin, { classes: [{ id: c.id, seats: 90 }], groups: [{ id: g.id, seats: -4 }] });
+    assert.equal(bad.status, 400);
+    const ok = await call('PUT', '/api/admin/setup/seats', admin, { classes: [{ id: c.id, seats: 90 }], groups: [{ id: g.id, seats: 40 }] });
+    assert.equal(ok.status, 200);
+    const after = ok.body.structure.find((x) => x.id === c.id);
+    assert.equal(after.seats, 90);
+    assert.equal(after.groups.find((x) => x.id === g.id).seats, 40);
+  });
+
+  it('step 3: a template class the college does not run can be removed with its groups', async () => {
+    const { body } = await call('GET', '/api/admin/setup/structure', admin);
+    const ty = body.structure.find((x) => x.code === 'TY-BCA');
+    const r = await call('DELETE', `/api/admin/setup/classes/${ty.id}`, admin);
+    assert.equal(r.status, 200);
+    assert.ok(!r.body.structure.some((x) => x.code === 'TY-BCA'));
+    const xi = body.structure.find((x) => x.code === 'XI-SCI-A');
+    const del = await call('DELETE', `/api/admin/courses/${xi.id}`, admin);
+    assert.equal(del.status, 409, 'the normal delete still refuses a class that has subject groups');
+    assert.match(del.body.message, /subject group/);
   });
 
   let courseId; let teacherId;
-  it('step 3: a class with its divisions', async () => {
+  it('step 3 by hand: a class with its divisions', async () => {
     const c = await call('POST', '/api/admin/courses', admin, { code: 'BSC-CS', name: 'B.Sc. Computer Science', years: 3 });
     assert.equal(c.status, 201);
     courseId = c.body.course.id;
@@ -137,7 +198,7 @@ describe('setup wizard', () => {
     assert.deepEqual(w.settings.divisions[courseId], ['A', 'B']);
   });
 
-  it('step 4: adds a teacher and a subject, and refuses the same subject twice', async () => {
+  it('step 3 by hand: adds a teacher and a subject, and refuses the same subject twice', async () => {
     const t = await call('POST', '/api/admin/setup/teachers', admin, { name: 'Priya Nair', email: `priya@${RUN}.example` });
     assert.equal(t.status, 201);
     teacherId = t.body.teacher.id;
@@ -147,18 +208,18 @@ describe('setup wizard', () => {
     const dup = await call('POST', '/api/admin/setup/subjects', admin, { courseId, name: 'data structures' });
     assert.equal(dup.status, 409);
     const { body: w } = await call('GET', '/api/admin/setup', admin);
-    assert.equal(step(w, 'subjects').done, true);
+    assert.equal(step(w, 'classes').done, true);
     assert.equal(w.settings.subjects.length, 1);
   });
 
-  it('step 5: a fee plan for the class', async () => {
+  it('step 4: a fee plan for the class', async () => {
     const f = await call('POST', '/api/admin/fees/structures', admin, { name: 'First year fees', courseId, academicYear: '2026-27', items: [{ label: 'Tuition', amount: 45000 }] });
     assert.equal(f.status, 201);
     const { body: w } = await call('GET', '/api/admin/setup', admin);
     assert.equal(step(w, 'fees').done, true);
   });
 
-  it('step 6: the staff check-before-import explains each bad row and writes nothing', async () => {
+  it('step 5: the staff check-before-import explains each bad row and writes nothing', async () => {
     const tpl = await fetch(`${base}/api/admin/setup/staff-import/template.csv`, { headers: { cookie: admin } });
     assert.equal(tpl.status, 200);
     assert.match(await tpl.text(), /name,email,department,designation/);
@@ -195,12 +256,13 @@ describe('setup wizard', () => {
   });
 
   it('sample data: adds made-up students that do not count as real, and removes exactly them', async () => {
+    const realClasses = (await call('GET', '/api/admin/setup', admin)).body.counts.classes;
     const on = await call('PUT', '/api/admin/setup/sample-data', admin, { on: true });
     assert.equal(on.status, 200);
     let { body: w } = await call('GET', '/api/admin/setup', admin);
     assert.equal(w.settings.sampleData, true);
     assert.equal(w.counts.students, 0, 'sample students are not real students');
-    assert.equal(w.counts.classes, 1, 'the Sample class is not a real class');
+    assert.equal(w.counts.classes, realClasses, 'the Sample class is not a real class');
     assert.equal((await call('PUT', '/api/admin/setup/sample-data', admin, { on: true })).status, 200, 'switching it on twice is harmless');
     const { rows: [{ n }] } = await inTenant(() => q("select count(*)::int as n from students where student_code like 'SAMPLE-%'"));
     assert.equal(n, 8);
@@ -212,15 +274,15 @@ describe('setup wizard', () => {
     assert.deepEqual(left, { s: 0, c: 0 });
   });
 
-  it('step 6 is done with real students and staff', async () => {
+  it('step 5: real students and staff', async () => {
     const csv = `name,email,course,section\nAsha Patil,asha@${RUN}.example,BSC-CS,A\n`;
     const r = await upload('/api/admin/students/import', admin, 'students.csv', csv, 'text/csv', { createLogins: 'false' });
     assert.equal(r.status, 201);
     const { body: w } = await call('GET', '/api/admin/setup', admin);
-    assert.equal(step(w, 'import').done, true);
+    assert.equal(step(w, 'people').done, false, 'people is done once logins go out too');
   });
 
-  it('step 7: invites every staff member without a login, once', async () => {
+  it('step 5: invites every staff member without a login, once', async () => {
     const r = await call('POST', '/api/admin/setup/invite', admin);
     assert.equal(r.status, 200);
     assert.equal(r.body.staff.invited, 2);
@@ -229,8 +291,9 @@ describe('setup wizard', () => {
     assert.ok(rows.every((u) => u.m));
     assert.equal((await call('POST', '/api/admin/setup/invite', admin)).body.staff.invited, 0, 'nobody is invited twice');
     const { body: w } = await call('GET', '/api/admin/setup', admin);
+    assert.equal(step(w, 'people').done, true);
     assert.equal(w.complete, true);
-    assert.equal(w.done, 7);
+    assert.equal(w.done, 5);
   });
 
   it('is for the institute admin only: a teacher cannot open it', async () => {
@@ -248,9 +311,11 @@ describe('setup wizard', () => {
     const owner = r.headers.getSetCookie().map((c) => c.split(';')[0]).find((c) => c.startsWith(`${env.COOKIE_NAME}=`));
     const { body } = await call('GET', '/api/super-admin/tenants', owner);
     const mine = body.tenants.find((t) => t.code === CODE);
-    assert.equal(mine.setup.done, 7);
-    assert.equal(mine.setup.total, 7);
+    assert.equal(mine.setup.done, 5);
+    assert.equal(mine.setup.total, 5);
     const demo = body.tenants.find((t) => t.code === 'demo-college');
-    assert.equal(demo.setup.done, 7, 'the demo college is fully set up, so a demo starts from a ready institute');
+    assert.equal(demo.setup.done, 5, 'the demo college is fully set up, so a demo starts from a ready institute');
+    const school = body.tenants.find((t) => t.code === 'demo-school');
+    assert.equal(school.setup.done, 5, 'a school skips the college step');
   });
 });

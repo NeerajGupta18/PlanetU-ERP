@@ -1,11 +1,13 @@
 import { HttpError } from '../middleware/error.js';
 import * as setup from '../services/setup.service.js';
 import * as staffImport from '../services/staffImport.service.js';
+import * as college from '../services/college.service.js';
+import { EXAM_BODY_LABEL, JUNIOR_STREAMS, DEGREE_PROGRAMMES, SECTION_LABEL } from '../config/collegeTemplates.js';
 
 const modulesOf = (req) => req.tenant?.modules || [];
 
 /* ---------- the setup wizard ---------- */
-export const wizard = async (req, res) => res.json(await setup.wizard(modulesOf(req)));
+export const wizard = async (req, res) => res.json(await setup.wizard(modulesOf(req), req.tenant?.type));
 export const saveBrand = async (req, res) => res.json(await setup.saveBrand(req.user, req.body || {}));
 export const saveLogo = async (req, res) => res.json(await setup.saveLogo(req.user, req.file?.buffer));
 export const removeLogo = async (req, res) => res.json(await setup.removeLogo(req.user));
@@ -16,6 +18,21 @@ export const removeSubject = async (req, res) => res.json(await setup.removeSubj
 export const addTeacher = async (req, res) => res.status(201).json(await setup.addTeacher(req.user, req.body || {}));
 export const invite = async (req, res) => res.json(await setup.invitePeople(req.user, modulesOf(req)));
 export const sampleData = async (req, res) => res.json(await setup.setSampleData(req.user, Boolean(req.body?.on)));
+
+/* ---------- PlanetU College: what the college runs, the Pune templates, seats ---------- */
+export const saveCollege = async (req, res) => res.json(await college.saveCollege(req.user, req.body || {}));
+export const structure = async (req, res) => res.json({
+  structure: await college.structure(),
+  // What the template offers, so the screen lists exactly what the server will create
+  templates: {
+    streams: Object.entries(JUNIOR_STREAMS).map(([key, s]) => ({ key, name: s.name, groups: s.groups.map((g) => g.name), compulsory: s.compulsory })),
+    programmes: Object.entries(DEGREE_PROGRAMMES).map(([key, p]) => ({ key, name: p.name, full: p.full, unaidedOnly: Boolean(p.unaidedOnly) })),
+    examBodies: EXAM_BODY_LABEL, sections: SECTION_LABEL,
+  },
+});
+export const applyTemplate = async (req, res) => res.status(201).json(await college.applyTemplate(req.user, req.body || {}));
+export const saveSeats = async (req, res) => res.json(await college.saveSeats(req.user, req.body || {}));
+export const removeClass = async (req, res) => res.json(await college.removeClass(req.user, req.params.id));
 
 /* ---------- staff import (CSV), checked before anything is written ---------- */
 const fileOf = (req) => {

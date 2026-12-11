@@ -9,13 +9,11 @@ export const PROCESSES = {
   setup: {
     title: 'Institute setup',
     steps: steps(
-      ['profile', 'Profile and logo'],
-      ['year', 'Academic year'],
-      ['classes', 'Classes and divisions'],
-      ['subjects', 'Subjects and faculty'],
-      ['fees', 'Fee heads and plans'],
-      ['import', 'Import students and staff'],
-      ['invite', 'Invite people'],
+      ['profile', 'Your college'],
+      ['college', 'What you run'],
+      ['classes', 'Classes, groups and seats'],
+      ['fees', 'Fee plans'],
+      ['people', 'Students, staff and logins'],
     ),
   },
   admissions: {

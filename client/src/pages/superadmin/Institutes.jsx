@@ -13,7 +13,7 @@ const daysSince = (iso) => Math.floor((Date.now() - new Date(iso).getTime()) / 8
 /** The 30/60/90-day check-in that is due this week, if any. */
 const checkDue = (days) => [30, 60, 90].find((d) => days >= d && days < d + 7);
 
-/** How far a client has got with its seven-step setup, and the step it is on. */
+/** How far a client has got with its five-step setup, and the step it is on. */
 function SetupCell({ t }) {
   if (!t.setup) return <span className="muted">-</span>;
   const { done, total, current } = t.setup;

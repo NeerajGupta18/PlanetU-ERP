@@ -50,7 +50,7 @@ export async function platformOverview(overdueByTenant = new Map()) {
         `select (select count(*) from students)::int as students, (select count(*) from employees)::int as employees,
                 (select coalesce(sum(prompt_tokens + completion_tokens), 0) from agent_runs where created_at >= current_date)::int as tokens`,
       );
-      const setup = (await q('select 1 from institute_profiles')).rowCount ? await setupProgress(t.modules) : null;
+      const setup = (await q('select 1 from institute_profiles')).rowCount ? await setupProgress(t.modules, t.type) : null;
       return { ...r, setup: setup && { done: setup.done, total: setup.total, current: setup.current } };
     });
     const age = daysBetween(t.createdAt, now);

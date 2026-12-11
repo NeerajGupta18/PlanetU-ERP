@@ -10,7 +10,7 @@ const hiddenNow = () => { try { return localStorage.getItem(KEY) === '1'; } catc
 const labelOf = (key) => PROCESSES.setup.steps.find((s) => s.key === key)?.label;
 
 /**
- * "Set up your institute" on the admin dashboard: the seven wizard steps and the way back in, until all are done (or hidden).
+ * "Set up your institute" on the admin dashboard: the five wizard steps and the way back in, until all are done (or hidden).
  * Pass `wizard` (GET /admin/setup) when the page already has it.
  */
 export default function SetupChecklist({ wizard }) {

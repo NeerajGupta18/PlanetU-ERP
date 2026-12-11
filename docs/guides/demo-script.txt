@@ -13,14 +13,14 @@ Before the demo
 
 1. The vendor view (2 minutes)
    Sign in as Super Admin with the owner login.
-   - Institutes: each client with its type, plan and a Setup bar showing how far it is in seven steps.
+   - Institutes: each client with its type, plan and a Setup bar showing how far it is in five steps.
    - Point out the 30, 60 and 90-day check-ins. "We watch every new client until it is running."
    - "Add institute": show the type choice (school, college, university) and close without saving.
 
 2. Setting up an institute (3 minutes)
    Sign in as Admin: demo-college, ADM001.
    - Dashboard: the cards, and "Needs your attention".
-   - Office, "Set up your institute": the seven steps with a progress bar. Open "Review the setup".
+   - Settings, "Set up your institute": the five steps with a progress bar. Open "Review the setup".
    - Show the student import Template and say: "Check before import explains every bad row before anything is saved."
 
 3. Admission to enrolled (4 minutes)

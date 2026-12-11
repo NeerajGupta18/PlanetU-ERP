@@ -21,7 +21,7 @@ const HelpChat = lazy(() => import('./landing/HelpChat.jsx'));
 
 const PROOF = [
   { icon: Layers, text: 'For schools, colleges and universities' },
-  { icon: Rocket, text: 'Seven-step setup guide' },
+  { icon: Rocket, text: 'Five-step setup guide' },
   { icon: Smartphone, text: 'Android app, and installs on iPhone' },
   { icon: FileCheck2, text: 'Your logo on receipts, ID cards and report cards' },
   { icon: ShieldCheck, text: "Each institute's data kept apart in the database" },
@@ -63,7 +63,7 @@ const FAQ = [
   { q: 'Is it for schools, colleges or universities?', a: 'All three. You choose the kind of institute when it is created, and the words and screens follow: classes and a daily register for a school, semesters and lecture-wise attendance for a college.' },
   { q: 'Does it work on phones?', a: 'Yes. Every screen works on a phone. There is an Android app, and on an iPhone or a computer it can be added to the home screen from the browser.' },
   { q: 'Can we bring our existing student and staff lists?', a: 'Yes. Import them from a sheet. Every row is checked first and any problem is explained before anything is saved.' },
-  { q: 'How long does setup take?', a: 'About 30 minutes with the seven-step guide once your lists are ready. For a pilot we help you set up and import your data.' },
+  { q: 'How long does setup take?', a: 'About 30 minutes with the five-step guide once your lists are ready. For a pilot we help you set up and import your data.' },
   { q: 'Can parents pay fees online?', a: 'Online payment by UPI, card or netbanking can be switched on. Without it, parents see what is due and pay at the fee counter, and the receipt then shows in their app.' },
   { q: 'What does it cost?', a: 'It is priced per institute, by size. Book a demo or ask for a quote and we will send a clear price.' },
 ];
@@ -210,7 +210,7 @@ export default function Landing() {
 
         <section className="lp-section" aria-labelledby="setup">
           <SectionHead id="setup" eyebrow="Getting started" title="Set up in about 30 minutes"
-            lead="A seven-step guide takes you from an empty account to your first class. Your work is saved at every step, so you can stop and come back." />
+            lead="A five-step guide takes you from an empty account to your first class. Your work is saved at every step, so you can stop and come back." />
           <SetupSteps />
         </section>
 
