@@ -5,6 +5,7 @@ import { Loader } from '../ui/Feedback.jsx';
 import { Bell, BookOpenCheck, ChevronDown, ChevronLeft, KeyRound, LogOut, MapPin, Menu, Phone, Search } from 'lucide-react';
 import { useBell } from '../../hooks/useBell.js';
 import BellPanel from './BellPanel.jsx';
+import { useLang } from '../../i18n/lang.js';
 import BottomNav from './BottomNav.jsx';
 import SectionTabs from './SectionTabs.jsx';
 import InstallPrompt, { InstallStepsSheet } from '../campus/InstallPrompt.jsx';
@@ -163,6 +164,7 @@ export default function AppShell() {
           <div className="topbar__right">
             {/* The parent home has its own large child chips */}
             {user.role === 'parent' && location.pathname !== '/parent/home' && <ChildSwitcher />}
+            {(user.role === 'student' || user.role === 'parent') && <LangSwitch role={user.role} />}
             <button type="button" className="searchbtn" onClick={() => setSearchOpen(true)} aria-label="Search (Ctrl+K)">
               <Search size={16} /><span>Search</span><kbd>Ctrl K</kbd>
             </button>
@@ -219,5 +221,16 @@ export default function AppShell() {
         </footer>
       </div>
     </div>
+  );
+}
+
+/** English or Marathi for student and parent screens; the choice stays on this device. */
+function LangSwitch({ role }) {
+  const { lang, setLang } = useLang(role);
+  const mr = lang === 'mr';
+  return (
+    <button type="button" className="langswitch" onClick={() => setLang(mr ? 'en' : 'mr')} aria-label={mr ? 'Show in English' : 'मराठीत दाखवा (Show in Marathi)'} lang={mr ? 'en' : 'mr'}>
+      {mr ? 'English' : 'मराठी'}
+    </button>
   );
 }

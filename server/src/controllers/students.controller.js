@@ -1,9 +1,8 @@
 import { q } from '../db/pool.js';
 import { HttpError } from '../middleware/error.js';
-import { getInstitute } from '../db/repo.js';
 import * as svc from '../services/students.service.js';
-import { streamIdCard } from '../services/idcard.service.js';
-import { loadBrand } from '../services/pdfBrand.js';
+import { ensureCards } from '../services/idCards.service.js';
+import { sendCards } from './idCards.controller.js';
 import * as importer from '../services/studentImport.service.js';
 import { studentOverview } from '../services/attendance.service.js';
 import { studentFees } from '../services/fees.service.js';
@@ -50,19 +49,13 @@ export async function overview(req, res) {
 }
 export const setPhoto = async (req, res) => res.json({ student: await svc.setPhoto(req.params.id, req.body?.fileId ?? null) });
 
-/** Shared by the admin route (any student) and the student route (their own record only). */
+/** Shared by the admin route (any student) and the student route (their own record only): the card in use, issued now if needed. */
 export async function issueIdCard(res, tenant, studentId, req) {
   if (!tenant?.modules?.includes('id_cards')) throw new HttpError(403, 'ID cards are not enabled for your institute.');
   const student = await svc.getStudent(studentId);
-  const institute = await getInstitute();
-  let photoStorageKey = null;
-  if (student.photoFileId) {
-    const { rows: [f] } = await q('select storage_key from files where id = $1', [student.photoFileId]);
-    photoStorageKey = f?.storage_key ?? null;
-  }
-  const brand = await loadBrand(institute);
-  await req.tx.commit(); // release the database transaction before streaming the PDF
-  await streamIdCard(res, { institute, student, term: tenant.terminology, photoStorageKey, brand });
+  if (!['Active', 'Alumni'].includes(student.status)) throw new HttpError(409, 'An ID card can only be issued for an active or alumni record.');
+  await ensureCards('student', [studentId], req.user);
+  return sendCards(req, res, 'student', [studentId], req.query?.format);
 }
 
 export const idCard = (req, res) => {

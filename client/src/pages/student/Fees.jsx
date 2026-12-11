@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Banknote, CreditCard, FileText, Receipt, Wallet } from 'lucide-react';
 import { useFetch } from '../../hooks/useFetch.js';
 import { useWhose } from '../../hooks/useWhose.js';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { useLang } from '../../i18n/lang.js';
 import { Badge, Card, PageBanner, StatCard } from '../../components/ui/Ui.jsx';
 import { DataBoundary, EmptyState } from '../../components/ui/Feedback.jsx';
 import PayOnlineModal from '../../components/fees/PayOnlineModal.jsx';
@@ -26,6 +28,8 @@ function dueStatus(items, outstanding) {
 export default function Fees() {
   const { data, loading, error, reload } = useFetch('/student/fees');
   const whose = useWhose();
+  const { user } = useAuth();
+  const { L } = useLang(user?.role);
   const history = useFetch('/student/fees/payments');
   const online = useFetch('/student/fees/online/config');
   const [paying, setPaying] = useState(null); // scope for PayOnlineModal
@@ -36,7 +40,7 @@ export default function Fees() {
   return (
     <>
       <PageBanner
-        icon={Wallet} title={whose('fees')} subtitle="Charges, payments and receipts"
+        icon={Wallet} title={whose('fees')} subtitle={L('Charges, payments and receipts')}
         next={data && (data.summary.outstanding > 0
           ? (canPayOnline ? `Pay ${inr0(data.summary.outstanding)} online, all at once or one charge at a time` : `Pay ${inr0(data.summary.outstanding)} at the institute's fee counter`)
           : 'Nothing to pay. Receipts are below.')}
@@ -45,29 +49,29 @@ export default function Fees() {
         {data && (
           <>
             <div className="stats stats--3">
-              <StatCard value={inr0(data.summary.total)} label="Total charged" icon={Receipt} />
-              <StatCard value={inr0(data.summary.paid)} label="Paid" icon={Banknote} />
-              <StatCard value={inr0(data.summary.outstanding)} label="Outstanding" icon={Wallet} {...dueStatus(data.items, data.summary.outstanding)} />
+              <StatCard value={inr0(data.summary.total)} label={L('Total charged')} icon={Receipt} />
+              <StatCard value={inr0(data.summary.paid)} label={L('Paid')} icon={Banknote} />
+              <StatCard value={inr0(data.summary.outstanding)} label={L('Outstanding')} icon={Wallet} {...dueStatus(data.items, data.summary.outstanding)} />
             </div>
             <Card
-              title="Charges"
+              title={L('Charges')}
               action={canPayOnline && data.summary.outstanding > 0 && (
                 <button type="button" className="btn btn--primary btn--sm" onClick={() => setPaying({ label: 'All outstanding fees', due: data.summary.outstanding })}>
-                  <CreditCard size={14} /> Pay online
+                  <CreditCard size={14} /> {L('Pay online')}
                 </button>
               )}
             >
               {!canPayOnline && data.summary.outstanding > 0 && (
-                <p className="note" style={{ marginTop: 0 }}>Pay at the institute's fee counter (cash, UPI, card or cheque). The receipt then appears below.</p>
+                <p className="note" style={{ marginTop: 0 }}>{L("Pay at the institute's fee counter (cash, UPI, card or cheque). The receipt then appears below.")}</p>
               )}
               {data.government?.items?.length > 0 && (
                 <p className="wizard-note" style={{ marginTop: 0 }}>
-                  The government pays {inr0(data.government.expected + data.government.received)} of your fees ({[...new Set(data.government.items.map((g) => g.scheme).filter(Boolean))].join(', ') || 'scholarship or freeship'}). You do not owe this part.
+                  {L('The government pays {n} of your fees ({s}). You do not owe this part.', { n: inr0(data.government.expected + data.government.received), s: [...new Set(data.government.items.map((g) => g.scheme).filter(Boolean))].join(', ') || 'scholarship or freeship' })}
                 </p>
               )}
               {data.summary.total > 0 && data.summary.outstanding <= 0 && (
                 <p className="wizard-note wizard-note--ok" style={{ marginTop: 0 }}>
-                  All your fees are paid. <a href="/api/student/fees/no-dues.pdf" target="_blank" rel="noreferrer">Download your no-dues certificate</a>
+                  {L('All your fees are paid.')} <a href="/api/student/fees/no-dues.pdf" target="_blank" rel="noreferrer">{L('Download your no-dues certificate')}</a>
                 </p>
               )}
               {data.items.length === 0 ? <EmptyState compact title="No charges yet" hint="Fees show here once the institute adds them." /> : (

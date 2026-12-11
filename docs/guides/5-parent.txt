@@ -32,3 +32,9 @@ Menu, "Help and feedback" sends a question to the institute office.
 
 The What-if meter
 On your home page, the Attendance card has a slider. Move it to see what happens if your child misses more classes: "If Aarav misses 3 more classes, attendance becomes 82.1%". It uses your child's real counts and the institute's minimum, and it changes nothing.
+
+Exam form
+Menu, "Exam form" shows your child's exam form, the exam fee and, for college-run exams, the hall ticket.
+
+Marathi
+Tap the Marathi button at the top to see the menu, home and fees in Marathi. Tap "English" to switch back.

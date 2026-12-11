@@ -11,6 +11,49 @@ Before the demo
 - Vendor login: on the live site use your own owner login. SA001 / SuperAdmin@123 exists only on a local copy.
 - For the assistants, the model keys must be added on the server first (see the hand-over note). Demo data only.
 
+College demo: one junior college from first call to ID card (about 15 minutes)
+Use this part for colleges. It builds a fresh junior college in front of the client.
+
+A. The client asks for a demo (1 minute)
+   On the front page choose "Book a demo" and fill it in as the college. Sign in as Super Admin: it is in Demo requests.
+   "Add institute": type College, a short code (for example shivaji-jc) and the admin's name and email. Save.
+
+B. Set up in five steps (3 minutes)
+   Sign in to the new institute as its admin. Settings, "Set up your institute".
+   - Step 2: junior college, aided and unaided, HSC Board.
+   - Step 3: tick Science, Commerce and Arts. The classes, subject groups and seats appear. Change one seat number.
+   - Step 4: one fee plan for XI Science. Step 5: skip people for now.
+   "Every Pune junior college starts from the same template, then edits seats and fees."
+
+C. Admission desk (3 minutes)
+   Admissions, "CAP or quota list". Upload a small CAP list (Template on the same screen), "Check the list", add.
+   Open one student's link on the phone: the 3-step form, the subject group choices, submit.
+   Back on the laptop: "Seats and groups", "Allot groups", then enrol and download the admission letter.
+
+D. Fee counter (3 minutes)
+   Category rules: "SC, Tuition, 100%, the government pays, Post-matric freeship". Charge the fee plan to the class.
+   An SC student's tuition is not on their bill; it shows under Government share. "Mark received" with a bank reference.
+   Take a cash payment: the receipt number is A/2026-27/00001. Cancel a receipt with a reason: it moves to the register.
+   Pay one student in full and open their no-dues certificate.
+
+E. Exam cell (3 minutes)
+   Exam forms, "Open exam forms": HSC February, XII Science, HSC Board, a fee, 75% attendance.
+   "Fill for the whole class": students below 75% are listed with the reason. Pay one exam fee, then "Approve".
+   "Download the list" for the board portal. Then show a college-run prelim: seat numbers and "Print hall tickets".
+   Scan a hall ticket's QR code with a phone: "Hall ticket is valid".
+
+F. ID card desk (2 minutes)
+   Add a photo, choose "A4 sheet, 10 per page", "Tick all", "Print N cards". Then the PVC format for one card.
+   Reissue one card as Lost with a fee: scan the old card and it says "not valid". Show the Card register.
+
+G. Student and parent (1 minute, on the phone)
+   Sign in as a student: four buttons on the home. Tap the Marathi button at the top: the menu, fees and exam form switch to Marathi.
+   "Exam form": the form, the fee and the hall ticket download.
+
+Line to say: "Four jobs every college does, each one screen at a time: admission, fees, exam form and ID cards."
+
+BCA demo (demo-college): the full product
+
 1. The vendor view (2 minutes)
    Sign in as Super Admin with the owner login.
    - Institutes: each client with its type, plan and a Setup bar showing how far it is in five steps.

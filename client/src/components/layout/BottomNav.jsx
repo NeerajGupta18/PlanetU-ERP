@@ -4,11 +4,13 @@ import { BOTTOM_NAV } from '../../config/menu.config.js';
 import { useTenantConfig } from '../../hooks/useTenantConfig.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { onPage, useNav } from '../../hooks/useNav.js';
+import { useLang } from '../../i18n/lang.js';
 
 /** Phones only: the four pages this role opens most, and "Menu" for everything else. */
 export default function BottomNav({ role, onMenu }) {
   const { hasModule } = useTenantConfig();
-  const { office } = useAuth();
+  const { office, user } = useAuth();
+  const { L } = useLang(user?.role);
   const { pathname } = useLocation();
   const { links } = useNav();
   let items = (BOTTOM_NAV[role] || []).filter((i) => hasModule(i.module) && !(i.teaching && office?.teaching === false));
@@ -34,11 +36,11 @@ export default function BottomNav({ role, onMenu }) {
         const active = [i.to, ...(i.also || [])].some((to) => onPage(pathname, to));
         return (
           <NavLink key={i.to} to={i.to} className={() => `bottomnav__item ${active ? 'is-active' : ''}`} aria-current={active ? 'page' : undefined}>
-            <Icon size={20} /><span>{i.label}</span>
+            <Icon size={20} /><span>{L(i.label)}</span>
           </NavLink>
         );
       })}
-      <button type="button" className="bottomnav__item" onClick={onMenu}><Menu size={20} /><span>Menu</span></button>
+      <button type="button" className="bottomnav__item" onClick={onMenu}><Menu size={20} /><span>{L('Menu')}</span></button>
     </nav>
   );
 }

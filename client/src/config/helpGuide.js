@@ -150,12 +150,29 @@ export const HELP = [
     ],
   },
   {
-    id: 'id-cards', who: ['admin', 'area:students'], title: 'Print ID cards', module: 'id_cards', to: '/admin/id-cards',
+    id: 'id-cards', who: ['admin', 'area:students'], title: 'Print student and staff ID cards', module: 'id_cards', to: '/admin/id-cards',
     steps: [
-      'Open ID card desk in the menu. Students still missing a photo are at the top.',
-      'Choose Add photo next to a student and pick a clear passport-style photo (JPG or PNG).',
-      'Once the photo is in, the card shows Ready. Choose Print card to open it as a PDF and print it.',
-      'Filter by class or division to work through one class at a time.',
+      'Open ID card desk. Choose the Students or Staff tab, and a class or department.',
+      'Add any missing photos with "Add photo" (a clear passport-style JPG or PNG). Staff can also get a blood group.',
+      'Choose how you print: "PVC card printer" (front then back for each card) or "A4 sheet, 10 per page" (a page of fronts, then a page of backs: print both sides on the long edge, laminate and cut).',
+      'Tick people, or "Tick all", then "Print N cards". Each card gets a number and a QR code on the back that shows whether the card is in use.',
+    ],
+  },
+  {
+    id: 'id-card-reissue', who: ['admin', 'area:students'], title: 'Reissue a lost or damaged ID card', module: 'id_cards', to: '/admin/id-cards',
+    steps: [
+      'Find the person on the ID card desk and choose Reissue.',
+      'Choose why (lost, damaged, details changed) and, for a student, a reissue fee if you charge one. The fee goes into their fees.',
+      'The new card prints with the next number. The old card now shows "not valid" when its QR code is scanned.',
+      'Card register lists every card ever printed, why and by whom. Use the cancel button when a student leaves.',
+    ],
+  },
+  {
+    id: 'marathi', who: ['student', 'parent'], title: 'See the app in Marathi', to: '/student/fees',
+    steps: [
+      'Tap the "मराठी" button at the top of the screen.',
+      'The menu, home buttons, fees and exam form switch to Marathi. Some messages from the office stay in English.',
+      'Tap "English" to switch back. The choice stays on this phone.',
     ],
   },
   {

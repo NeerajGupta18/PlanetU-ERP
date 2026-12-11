@@ -33,3 +33,16 @@ Certificates, Request next to the one you need, say what it is for. Download it 
 
 The What-if meter
 The Attendance card on your home page has a slider. Move it to see what your attendance becomes if you miss more classes. It uses your real counts and changes nothing.
+
+Exam form
+Menu, "Exam form". Tick your subjects (add your second language if needed) and choose "Submit exam form".
+If you cannot fill it yet, the reason is shown (attendance, or other fees due). Speak to the exam cell.
+The exam fee is added to your fees. Pay it, then the exam cell approves your form.
+For college-run exams, "Download hall ticket" appears once the form is approved. The HSC Board and the university give their own hall tickets.
+
+ID card and no-dues
+Home, "My ID card" downloads your card. The QR code on the back shows the card is real.
+When all your fees are paid, the Fees page offers your no-dues certificate.
+
+Marathi
+Tap the Marathi button at the top to see the menu, home, fees and exam form in Marathi. Tap "English" to switch back.

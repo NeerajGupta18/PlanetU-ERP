@@ -14,7 +14,7 @@ export const AREAS = {
   dashboard: { routes: ['dashboard', 'setup-status'] },
   approvals: { routes: ['approvals'] },
   admissions: { routes: ['admissions'] },
-  students: { routes: ['students'], reports: ['Students'] },
+  students: { routes: ['students', 'id-cards'], reports: ['Students'] },
   certificates: { routes: ['certificates'] },
   academics: { routes: ['courses', 'timetable', 'calendar'] },
   attendance: { routes: ['attendance'], reports: ['Attendance'] },

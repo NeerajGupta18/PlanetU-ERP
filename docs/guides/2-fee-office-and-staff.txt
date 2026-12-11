@@ -51,3 +51,16 @@ Visitors, "Add visitor", fill in and Check in. The pass prints. "Check out" when
 
 Help
 Each page has "How to use" in the menu with short steps. Use Help and feedback to ask the office.
+
+Accountant: freeship, government share and no-dues
+- Fee counter, Category rules: the share of a fee the government pays (freeship, scholarship) or the college lets off, by category.
+- Government share: tick the students whose MahaDBT money has arrived and "Mark received" with the bank reference.
+- A mistaken receipt is cancelled only by the institute admin. Tell them the receipt number and the reason.
+- No-dues certificate: open the student's fees once nothing is owed.
+
+Exam cell staff
+Exam forms: open a round, fill forms for the class, approve the paid ones, then print hall tickets or download the list for the board or university.
+Only the institute admin can allow a student who does not meet the rules.
+
+ID card desk staff
+ID card desk: add photos, tick people and print. Reissue a lost card from the same list.

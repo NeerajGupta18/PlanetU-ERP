@@ -1,6 +1,7 @@
 import { useParams } from 'react-router-dom';
 import { Check, X } from 'lucide-react';
 import { useFetch } from '../../hooks/useFetch.js';
+import { fmtDate } from '../../utils/dates.js';
 
 const KIND = { 'hall-ticket': 'Hall ticket', 'id-card': 'ID card' };
 
@@ -29,7 +30,7 @@ export default function Verify() {
                 {data.course && <><dt>Class</dt><dd>{data.course}</dd></>}
                 {data.exam && <><dt>Exam</dt><dd>{data.exam}</dd></>}
                 {data.seatNo && <><dt>Seat number</dt><dd>{data.seatNo}</dd></>}
-                {data.validTill && <><dt>Valid till</dt><dd>{data.validTill}</dd></>}
+                {data.validTill && <><dt>Valid till</dt><dd>{fmtDate(data.validTill)}</dd></>}
               </dl>
             )}
           </>

@@ -12,6 +12,7 @@ import WhatIfMeter from '../../components/dash/WhatIfMeter.jsx';
 import { EVENT_TYPES } from '../../utils/eventTypes.js';
 import TodoCard from '../../components/campus/TodoCard.jsx';
 import { daysBetween, firstName, todayISO, fmtDate, fmtEventDates, fmtRange, fmtTime, greeting, MONTHS, parseISO } from '../../utils/dates.js';
+import { useLang } from '../../i18n/lang.js';
 import { inr0, inrCompact, numIn, plural } from '../../utils/kpi.js';
 
 const nowHHMM = () => {
@@ -31,6 +32,7 @@ export default function Dashboard() {
 
 
 function DashboardView({ d, loading, reload }) {
+  const { L } = useLang('student');
   const { hasModule } = useTenantConfig();
   const now = nowHHMM();
   const first = firstName(d.student.name);
@@ -62,12 +64,12 @@ function DashboardView({ d, loading, reload }) {
 
       <Freshness at={d.generatedAt} loading={loading} onRefresh={reload} />
       <DeskStrip
-        label="Quick actions"
+        label={L('Quick actions')}
         items={[
-          showFees && { title: 'Pay fees', to: '/student/fees', icon: Wallet, tone: d.fees.outstanding > 0 ? 'warn' : 'good', line: d.fees.outstanding > 0 ? `${inr0(d.fees.outstanding)} to pay` : 'All paid' },
-          hasModule('exams') && { title: 'Exam form', to: '/student/exam-forms', icon: GraduationCap, line: examIn !== null ? `Next exam in ${plural(examIn, 'day')}` : 'Form, exam fee and hall ticket' },
-          hasModule('id_cards') && { title: 'My ID card', href: '/api/student/id-card.pdf', icon: IdCard, line: 'Download to print or show' },
-          { title: 'My admission', to: '/student/profile', icon: UserRound, line: 'Details and documents' },
+          showFees && { title: L('Pay fees'), to: '/student/fees', icon: Wallet, tone: d.fees.outstanding > 0 ? 'warn' : 'good', line: d.fees.outstanding > 0 ? L('{n} to pay', { n: inr0(d.fees.outstanding) }) : L('All paid') },
+          hasModule('exams') && { title: L('Exam form'), to: '/student/exam-forms', icon: GraduationCap, line: examIn !== null ? L('Next exam in {n}', { n: plural(examIn, 'day') }) : L('Form, exam fee and hall ticket') },
+          hasModule('id_cards') && { title: L('My ID card'), href: '/api/student/id-card.pdf', icon: IdCard, line: L('Download to print or show') },
+          { title: L('My admission'), to: '/student/profile', icon: UserRound, line: L('Details and documents') },
         ]}
       />
 

@@ -13,6 +13,7 @@ import { Freshness } from '../../components/dash/KpiCard.jsx';
 import WhatIfMeter from '../../components/dash/WhatIfMeter.jsx';
 import PayOnlineModal from '../../components/fees/PayOnlineModal.jsx';
 import { firstName, fmtDate, fmtEventDates, fmtTime } from '../../utils/dates.js';
+import { useLang } from '../../i18n/lang.js';
 import { inr0, plural } from '../../utils/kpi.js';
 
 // A class's mark, in words and a colour (the word is always shown, never only the colour)
@@ -64,6 +65,7 @@ export default function ParentHome() {
 }
 
 function MyChildToday({ d, kids, selected, onPick, busy, reload }) {
+  const { L } = useLang('parent');
   const { hasModule } = useTenantConfig();
   const [paying, setPaying] = useState(null);
   const name = firstName(d.student.name);
@@ -98,12 +100,12 @@ function MyChildToday({ d, kids, selected, onPick, busy, reload }) {
       />
       <Freshness at={d.generatedAt} loading={busy} onRefresh={reload} />
       <DeskStrip
-        label="Quick actions"
+        label={L('Quick actions')}
         items={[
-          fees && { title: 'Pay fees', to: '/student/fees', icon: Wallet, tone: owes ? 'warn' : 'good', line: owes ? `${inr0(fees.outstanding)} to pay` : 'All paid' },
-          hasModule('exams') && { title: 'Results', to: '/student/results', icon: GraduationCap, line: 'Marks and report cards' },
-          hasModule('attendance') && { title: 'Attendance', to: '/student/attendance', icon: CalendarCheck, line: 'Day by day' },
-          { title: 'Child profile', to: '/student/profile', icon: UserRound, line: 'Details and documents' },
+          fees && { title: L('Pay fees'), to: '/student/fees', icon: Wallet, tone: owes ? 'warn' : 'good', line: owes ? L('{n} to pay', { n: inr0(fees.outstanding) }) : L('All paid') },
+          hasModule('exams') && { title: L('Results'), to: '/student/results', icon: GraduationCap, line: L('Marks and report cards') },
+          hasModule('attendance') && { title: L('Attendance'), to: '/student/attendance', icon: CalendarCheck, line: L('Day by day') },
+          { title: L('Child profile'), to: '/student/profile', icon: UserRound, line: L('Details and documents') },
         ]}
       />
 
