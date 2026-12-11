@@ -8,6 +8,7 @@ import { q, withTx } from '../db/pool.js';
 import { HttpError } from '../middleware/error.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { verifyHallTicket } from '../services/examForms.service.js';
+import { verifyCard } from '../services/idCards.service.js';
 
 const router = Router({ mergeParams: true });
 router.use(rateLimit({
@@ -15,9 +16,7 @@ router.use(rateLimit({
   message: { message: 'Too many checks. Please wait a minute.' },
 }));
 
-const KINDS = { 'hall-ticket': verifyHallTicket };
-
-export function addVerifier(kind, fn) { KINDS[kind] = fn; }
+const KINDS = { 'hall-ticket': verifyHallTicket, 'id-card': verifyCard };
 
 router.get('/:kind/:token', asyncHandler(async (req, res) => {
   const fn = KINDS[req.params.kind];
