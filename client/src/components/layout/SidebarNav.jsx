@@ -3,11 +3,13 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { ChevronDown, Search } from 'lucide-react';
 import { onPage } from '../../hooks/useNav.js';
 
-const STORE = 'erp.navgroups';
-// Groups marked `startClosed` (the add-on "More modules") stay shut until the user opens them once
-const OPENED = 'erp.navgroups.opened';
-const read = (key) => { try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; } };
-const write = (key, list) => { try { localStorage.setItem(key, JSON.stringify(list)); } catch { /* storage unavailable */ } };
+// Every group starts closed at each sign-in, so the menu looks clean. What the user opens is remembered only for this
+// visit (session storage, which sign-in and sign-out wipe), so it survives moving between pages and a reload.
+const OPEN = 'erp.navgroups.open';
+const read = () => { try { return JSON.parse(sessionStorage.getItem(OPEN) || '[]'); } catch { return []; } };
+const write = (list) => { try { sessionStorage.setItem(OPEN, JSON.stringify(list)); } catch { /* storage unavailable */ } };
+// The old device-wide memory of open and closed groups is no longer used
+try { ['erp.navgroups', 'erp.navgroups.opened'].forEach((k) => localStorage.removeItem(k)); } catch { /* storage unavailable */ }
 
 const Link = ({ item, counts }) => {
   const Icon = item.icon;
@@ -22,35 +24,28 @@ const Link = ({ item, counts }) => {
   );
 };
 
-/** Grouped, collapsible sidebar links with a filter box. The group holding the current page is always open. */
+/** Grouped, collapsible sidebar links with a filter box. Groups start closed; the group holding the current page opens. */
 export default function SidebarNav({ tree, flat, counts }) {
   const { pathname } = useLocation();
-  const [closed, setClosed] = useState(() => {
-    const opened = read(OPENED);
-    const shut = tree.filter((e) => e.group && e.startClosed && !opened.includes(e.group)).map((e) => e.group);
-    return [...new Set([...read(STORE), ...shut])];
-  });
+  const [open, setOpen] = useState(read);
   const [query, setQuery] = useState('');
 
   const activeGroup = useMemo(() => flat.find((i) => onPage(pathname, i.to))?.group || null, [flat, pathname]);
 
-  // Opening a page inside a collapsed group opens that group again
+  // Opening a page inside a group opens that group, so the user can see where they are
   useEffect(() => {
-    if (activeGroup && closed.includes(activeGroup)) setClosed((c) => c.filter((g) => g !== activeGroup));
+    if (activeGroup && !open.includes(activeGroup)) setOpen((o) => { const next = [...o, activeGroup]; write(next); return next; });
     // only when the page changes, not when the user closes the group they are in
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeGroup]);
 
-  const toggle = (g) => setClosed((c) => {
-    const next = c.includes(g) ? c.filter((x) => x !== g) : [...c, g];
-    const startsClosed = tree.some((e) => e.group === g && e.startClosed);
-    if (startsClosed) {
-      const opened = read(OPENED).filter((x) => x !== g);
-      write(OPENED, next.includes(g) ? opened : [...opened, g]);
-    }
-    write(STORE, next.filter((x) => !tree.some((e) => e.group === x && e.startClosed)));
+  const toggle = (g) => setOpen((o) => {
+    const next = o.includes(g) ? o.filter((x) => x !== g) : [...o, g];
+    write(next);
     return next;
   });
+  // Every group not opened during this visit counts as closed
+  const closed = tree.filter((e) => e.group && !open.includes(e.group)).map((e) => e.group);
 
   const q = query.trim().toLowerCase();
   const hasGroups = tree.some((e) => e.group);
