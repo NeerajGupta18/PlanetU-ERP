@@ -7,7 +7,7 @@ import { DataBoundary } from '../ui/Feedback.jsx';
 import { useDialogs } from '../ui/Dialogs.jsx';
 
 /** A row of large tick boxes: the choice reads as a sentence, and the whole card is the target. */
-function Choices({ name, options, value, onChange, legend }) {
+export function Choices({ name, options, value, onChange, legend }) {
   const toggle = (k) => onChange(value.includes(k) ? value.filter((x) => x !== k) : [...value, k]);
   return (
     <fieldset className="choices">

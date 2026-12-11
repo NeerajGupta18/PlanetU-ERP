@@ -1,5 +1,5 @@
 import {
-  ScanLine, Rocket, IdCard,
+  ScanLine, Rocket, IdCard, ClipboardList,
   Inbox, BedDouble, Banknote, DoorOpen, Briefcase, NotebookPen, QrCode, BookOpen, BookOpenCheck, Boxes, Bus, Building2, CalendarCheck, CalendarOff, CalendarDays, CircleDollarSign, ClipboardCheck, CreditCard, FileBarChart2, FileText, LifeBuoy, Star, GraduationCap, LayoutDashboard, ListChecks, Megaphone, School, Network, Server, Settings2, Table2, UserRound, Users, Users2, Wallet,
   Sparkles,
 } from 'lucide-react';
@@ -29,6 +29,7 @@ export const MENU_TREE = {
     { label: 'Home', to: '/parent/home', icon: LayoutDashboard },
     { label: 'Attendance', to: '/student/attendance', icon: CalendarCheck, module: 'attendance' },
     { label: 'Fees', to: '/student/fees', icon: Wallet, module: 'fees' },
+    { label: 'Exam form', to: '/student/exam-forms', icon: ClipboardList, module: 'exams' },
     { label: 'Results', to: '/student/results', icon: GraduationCap, module: 'exams' },
     { label: 'Timetable', to: '/student/timetable', icon: Table2, module: 'timetable' },
     { group: 'More', icon: Boxes, items: [
@@ -57,6 +58,7 @@ export const MENU_TREE = {
       { label: 'Quizzes', to: '/student/quizzes', module: 'quizzes' },
       { label: 'Learning', to: '/student/learning', module: 'learning' },
     ] },
+    { label: 'Exam form', to: '/student/exam-forms', icon: ClipboardList, module: 'exams' },
     { label: 'Results', to: '/student/results', icon: GraduationCap, module: 'exams' },
     { label: 'Fees', to: '/student/fees', icon: Wallet, module: 'fees' },
     {
@@ -104,6 +106,7 @@ export const MENU_TREE = {
     },
     {
       group: 'Exam cell', icon: GraduationCap, items: [
+        { label: 'Exam forms', to: '/admin/exam-forms', icon: ClipboardList, module: 'exams' },
         { label: 'Exams & Results', to: '/admin/exams', icon: GraduationCap, module: 'exams' },
       ],
     },

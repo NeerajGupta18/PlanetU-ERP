@@ -18,7 +18,7 @@ export const AREAS = {
   certificates: { routes: ['certificates'] },
   academics: { routes: ['courses', 'timetable', 'calendar'] },
   attendance: { routes: ['attendance'], reports: ['Attendance'] },
-  exams: { routes: ['exams'], reports: ['Exams'] },
+  exams: { routes: ['exams', 'exam-forms'], reports: ['Exams'] },
   coursework: { routes: ['assignments', 'quizzes', 'learning'], reports: ['Learning'] },
   fees: { routes: ['fees'], reports: ['Fees'] },
   payroll: { routes: ['payroll'] },
