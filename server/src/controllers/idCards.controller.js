@@ -17,6 +17,7 @@ export const issue = async (req, res) => { guard(req); res.json(await svc.ensure
 export const reissue = async (req, res) => { guard(req); res.status(201).json(await svc.reissue(req.params.type, req.params.id, req.body, req.user)); };
 export const cancel = async (req, res) => { guard(req); res.json(await svc.cancelCard(req.params.type, req.params.id, req.body, req.user)); };
 export const register = async (req, res) => { guard(req); res.json(await svc.register(req.query)); };
+export const setLayout = async (req, res) => { guard(req); res.json(await svc.setCardLayout(req.body?.layout, req.user)); };
 export const staffDetails = async (req, res) => { guard(req); res.json({ person: await svc.setEmployeePhoto(req.params.id, req.body, req.user) }); };
 
 /** Shared by every card download: the cards must already be issued (see issue / ensureCards). */
@@ -25,10 +26,11 @@ export async function sendCards(req, res, type, ids, format) {
   if (!cards.length) throw new HttpError(404, 'These people have no card yet. Choose "Print cards" on the ID card desk.');
   const institute = await getInstitute();
   const brand = await loadBrand(institute);
+  const layout = await svc.cardLayout();
   await req.tx.commit(); // release the database transaction before reading photos and streaming
   const one = cards.length === 1 ? `${cards[0].code}-` : '';
   await streamCards(res, {
-    institute, brand, term: req.tenant.terminology, cards, format: FORMATS.includes(format) ? format : 'pvc',
+    institute, brand, term: req.tenant.terminology, cards, format: FORMATS.includes(format) ? format : 'pvc', layout,
     verifyBase: `${env.APP_URL}/verify/${req.tenant.code}/id-card`, filename: `${one}id-card${one ? '' : 's'}.pdf`,
   });
 }

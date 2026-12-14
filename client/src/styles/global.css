@@ -1601,3 +1601,10 @@ a.banner__next:hover { text-decoration: underline; }
 .langswitch:hover { background: var(--brand-50); border-color: var(--brand-100); }
 .toolbar__filters .check-row input { min-width: 0; width: 20px; height: 20px; padding: 0; }
 .toolbar__filters .check-row { min-height: 44px; }
+/* Card shape picker on the ID card desk */
+.choice__with-shape { display: flex; gap: 12px; align-items: center; }
+.cardshape { flex: none; display: block; border: 2px solid var(--brand); border-radius: 4px; background: linear-gradient(var(--brand) 0 30%, var(--surface) 30%); }
+.cardshape--horizontal { width: 40px; height: 26px; }
+.cardshape--vertical { width: 26px; height: 40px; }
+.choice > span.choice__with-shape { flex-direction: row; align-items: center; }
+.choice__with-shape > span { display: flex; flex-direction: column; gap: 2px; }

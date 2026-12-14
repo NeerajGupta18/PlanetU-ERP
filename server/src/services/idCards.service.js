@@ -10,7 +10,8 @@
 import { isUuid, q } from '../db/pool.js';
 import { HttpError } from '../middleware/error.js';
 import { audit } from '../db/audit.js';
-import { readSetup } from './setup.service.js';
+import { readSetup, writeSetup } from './setup.service.js';
+import { LAYOUTS } from './idcard.service.js';
 
 export const REASONS = { first: 'First card', lost: 'Lost', damaged: 'Damaged', details_changed: 'Details changed', other: 'Other' };
 const TYPES = ['student', 'employee'];
@@ -55,6 +56,7 @@ export async function listHolders({ type = 'student', courseId, departmentId, se
   const { rows } = await q(`${sql} ${where.length ? `where ${where.join(' and ')}` : ''} order by ${order} limit 2000`, params);
   const list = rows.map(publicRow);
   return {
+    layout: await cardLayout(),
     people: list,
     counts: { total: list.length, withPhoto: list.filter((p) => p.hasPhoto).length, withCard: list.filter((p) => p.cardId).length },
   };
@@ -213,4 +215,17 @@ export async function verifyCard(token) {
     valid: !reason, reason, name, cardNo: k.card_no, validTill,
     ...(k.holder_type === 'student' ? { studentCode: k.student_code, course: k.course } : { employeeCode: k.emp_code, course: k.designation }),
   };
+}
+
+/** Landscape (default) or portrait cards, chosen once per institute on the ID card desk. */
+export async function cardLayout() {
+  const s = await readSetup();
+  return LAYOUTS.includes(s.idCardLayout) ? s.idCardLayout : 'horizontal';
+}
+
+export async function setCardLayout(layout, actor) {
+  if (!LAYOUTS.includes(layout)) throw new HttpError(400, 'Choose horizontal or vertical cards.');
+  await writeSetup({ idCardLayout: layout });
+  await audit(actor, 'idcard.layout', 'institute', null, { layout });
+  return { layout };
 }

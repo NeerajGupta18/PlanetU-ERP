@@ -154,7 +154,8 @@ export const HELP = [
     steps: [
       'Open ID card desk. Choose the Students or Staff tab, and a class or department.',
       'Add any missing photos with "Add photo" (a clear passport-style JPG or PNG). Staff can also get a blood group.',
-      'Choose how you print: "PVC card printer" (front then back for each card) or "A4 sheet, 10 per page" (a page of fronts, then a page of backs: print both sides on the long edge, laminate and cut).',
+      'Choose the card shape once for the college: Horizontal (landscape) or Vertical (portrait, for a lanyard).',
+      'Choose how you print: "PVC card printer" (front then back for each card) or an A4 sheet (10 horizontal or 9 vertical cards a page: a page of fronts, then a page of backs; print both sides on the long edge, laminate and cut).',
       'Tick people, or "Tick all", then "Print N cards". Each card gets a number and a QR code on the back that shows whether the card is in use.',
     ],
   },

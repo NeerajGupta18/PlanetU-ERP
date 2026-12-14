@@ -165,6 +165,32 @@ describe('Phase 6: ID card desk', () => {
     assert.equal(blocked.status, 409, 'not for a student who left');
   });
 
+  it('vertical cards: the layout is saved for this college only, and prints portrait (PVC) and 9 to an A4 sheet', async () => {
+    const before = await call('GET', '/api/admin/id-cards/people?type=student');
+    assert.equal(before.body.layout, 'horizontal', 'landscape stays the default');
+    assert.equal((await call('PUT', '/api/admin/id-cards/layout', { body: { layout: 'diagonal' } })).status, 400);
+    assert.equal((await call('PUT', '/api/admin/id-cards/layout', { body: { layout: 'vertical' } })).body.layout, 'vertical');
+    assert.equal((await call('GET', '/api/admin/id-cards/people?type=student')).body.layout, 'vertical');
+    const ids = [S[4], S[5], S[6], S[7], S[8], S[9], S[10], S[11], S[12]];
+    await call('POST', '/api/admin/id-cards/issue', { body: { type: 'student', ids } });
+    const pvc = await call('GET', `/api/admin/id-cards/print.pdf?type=student&format=pvc&ids=${S[4]}`);
+    const buf = Buffer.from(await pvc.res.arrayBuffer()).toString('latin1');
+    assert.match(buf, /\/MediaBox \[0 0 153 242\.6\]/, 'a portrait CR80 page, 2.125 by 3.375 inches');
+    assert.equal((buf.match(/\/Type \/Page\b/g) || []).length, 2);
+    const a4 = await call('GET', `/api/admin/id-cards/print.pdf?type=student&format=a4&ids=${ids.join(',')}`);
+    assert.equal(await pdfPages(a4), 2, 'nine portrait cards fill one sheet of fronts and one of backs');
+    const ten = await call('GET', `/api/admin/id-cards/print.pdf?type=student&format=a4&ids=${[...ids, S[1]].join(',')}`);
+    assert.equal(await pdfPages(ten), 4, 'the tenth card starts a new pair of sheets');
+    const staff = await call('GET', `/api/admin/id-cards/print.pdf?type=employee&format=pvc&ids=${emp}`);
+    assert.match(Buffer.from(await staff.res.arrayBuffer()).toString('latin1'), /\/MediaBox \[0 0 153 242\.6\]/, 'staff cards follow the same layout');
+    // The single-card download from a student record uses the layout too
+    const one = await call('GET', `/api/admin/students/${S[5]}/id-card.pdf`);
+    assert.match(Buffer.from(await one.res.arrayBuffer()).toString('latin1'), /\/MediaBox \[0 0 153 242\.6\]/);
+    // Another college is not affected
+    const other = await login('demo-college', 'admin', 'ADM001', 'Admin@123');
+    assert.equal((await call('GET', '/api/admin/id-cards/people?type=student', { cookie: other })).body.layout, 'horizontal');
+  });
+
   it("another institute's admin sees none of it and cannot print these cards", async () => {
     const other = await login('demo-college', 'admin', 'ADM001', 'Admin@123');
     const reg = await call('GET', '/api/admin/id-cards/register', { cookie: other });
