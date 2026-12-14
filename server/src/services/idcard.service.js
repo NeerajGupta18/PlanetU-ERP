@@ -134,8 +134,14 @@ function frontV(doc, x, y, { institute, card: c, term, brand }) {
   doc.font('Helvetica').fontSize(6.6).fillColor('#374151');
   const line = (label, val) => {
     if (!val) return;
-    doc.font('Helvetica').fillColor('#6b7280').text(`${label}`, 12, ly, { width: 52, lineBreak: false });
-    doc.font('Helvetica-Bold').fillColor('#111827').text(String(val), 64, ly, { width: VW - 76, height: 8, ellipsis: true, lineBreak: false });
+    doc.font('Helvetica').fontSize(6.6).fillColor('#6b7280').text(`${label}`, 12, ly, { width: 52, lineBreak: false });
+    // A long value (a long PRN or class name) gets a slightly smaller font before it is ever cut short
+    const v = String(val); const w = VW - 76;
+    doc.font('Helvetica-Bold');
+    let size = 6.6;
+    while (size > 5 && doc.fontSize(size).widthOfString(v) > w) size -= 0.2;
+    doc.fillColor('#111827').text(v, 64, ly + (6.6 - size) / 2, { width: w, height: 8, ellipsis: true, lineBreak: false });
+    doc.fontSize(6.6);
     ly += 9.5;
   };
   if (staff) {
