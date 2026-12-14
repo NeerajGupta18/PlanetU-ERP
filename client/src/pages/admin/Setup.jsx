@@ -16,6 +16,7 @@ import { useDialogs } from '../../components/ui/Dialogs.jsx';
 import StaffImport from '../../components/campus/StaffImport.jsx';
 import { PROCESSES } from '../../config/processes.js';
 import { SWATCHES, applyBrandColor, whiteContrast } from '../../lib/brandTheme.js';
+import PresetCard from '../../components/setup/PresetCard.jsx';
 import { CollegeStep, StructureStep } from '../../components/setup/CollegeSteps.jsx';
 
 const STEPS = PROCESSES.setup.steps;
@@ -61,6 +62,7 @@ export default function Setup() {
         {data && (
           <>
             <Progress w={data} />
+            <PresetCard onDone={reload} />
             {finished ? <Finished w={data} onOpen={go} /> : (
               <div className="setup-grid">
                 <div className="setup-main">

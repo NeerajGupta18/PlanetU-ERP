@@ -1,0 +1,45 @@
+PlanetU ERP
+Vidya Bhavan College of Commerce: demo guide
+
+What is ready
+The ERP is set up the way Vidya Bhavan College of Commerce runs, using details from the college's own website:
+- The college name, address, phone, email and principal (Dr. Saroj Hiremath), with the college crest and its indigo colour.
+- SPPU degree college: FY, SY and TY B.Com (120 seats each), FY and SY M.Com (60 seats each) and the DBFI diploma (60 seats).
+- Fee plans for 2026-27 taken from the college's fee structure: university fees plus the college's own fees.
+  FY B.Com 13,740; SY B.Com 12,280; TY B.Com 10,830; FY M.Com 18,240; SY M.Com 18,290 (Maharashtra students, regular).
+- Freeship for backward-class students, as in the fee structure's "B.C. & O.B.C." column: tuition and admission fees are
+  shown as the government's share (MahaDBT), and library and gymkhana fees are 20 percent lower.
+- Vertical (portrait) ID cards for students and staff, with a QR code on the back.
+- Exam forms go to SPPU: the college collects forms and fees, then downloads the list for the university portal.
+
+Things to confirm with the college
+- Whether B.Com is aided (as set up) or has an unaided division too.
+- The DBFI fees, which are not in the published fee structure.
+- Seat numbers for M.Com and DBFI (60 is used for now).
+- Fees for students from outside Maharashtra and foreign students (the fee structure has these; the demo uses the
+  Maharashtra regular fees).
+
+Setting it up on the live site (about 5 minutes)
+1. Sign in as PlanetU Super Admin. Add institute: type College, code vidya-bhavan, and the admin's name, email and password.
+2. Sign in to vidya-bhavan as that admin. Open Settings, "Set up your institute".
+3. At the top is "Ready-made for Vidya Bhavan College of Commerce, Pune". Keep "Add made-up students and staff for a demo"
+   ticked and choose "Set up Vidya Bhavan College of Commerce".
+4. The college details, crest, colour, classes, fee plans, freeship rules and vertical cards are all set in one step.
+   48 made-up students and 5 made-up staff are added, with fees charged and some paid.
+5. Demo student login: institute vidya-bhavan, student SAMPLE-VB-FYBCOM-001, password Student@123.
+6. Before real students are added: Settings, "Set up your institute", turn "Sample data" off. Every made-up student,
+   staff member and their fees are removed. The college setup and fee plans stay.
+
+Demo for the college (about 10 minutes)
+A. Home: the college crest and colour; the four desks; fees collected and overdue.
+B. Fee counter, Fee plans: open FY B.Com 2026-27 and show the heads exactly as in the college's fee structure.
+   Category rules: the freeship rules. Government share: what MahaDBT still owes for SC, ST, OBC and NT students.
+   Collect a payment and print the receipt.
+C. Admission desk: the 3-step phone form; a minority quota route is available for the college as a minority institution.
+D. Exam cell, Exam forms: open forms for TY B.Com with SPPU as the exam body. Fill for the whole class.
+   Approve the paid forms and download the list for the SPPU portal.
+E. ID card desk: add a photo, tick students, Print. Show the vertical card, the A4 sheet of 9, and a staff card.
+   Scan the QR code on a printed card with a phone: it says the card is valid.
+F. Student view on a phone: four buttons, fees, exam form, ID card, and the Marathi button.
+
+Line to say: "This is your college: your crest, your classes and your own fee structure, ready to use."

@@ -2,6 +2,7 @@ import { HttpError } from '../middleware/error.js';
 import * as setup from '../services/setup.service.js';
 import * as staffImport from '../services/staffImport.service.js';
 import * as college from '../services/college.service.js';
+import * as preset from '../services/preset.service.js';
 import { EXAM_BODY_LABEL, JUNIOR_STREAMS, DEGREE_PROGRAMMES, SECTION_LABEL } from '../config/collegeTemplates.js';
 
 const modulesOf = (req) => req.tenant?.modules || [];
@@ -65,3 +66,10 @@ export async function logo(req, res) {
   res.set({ 'Content-Type': l.type, 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff' });
   return res.send(l.bytes);
 }
+
+// A ready-made college profile, offered only to the institute whose code it lists. The institute admin applies it.
+export const presetInfo = async (req, res) => res.json(await preset.presetInfo(req.tenant?.code));
+export const applyPreset = async (req, res) => {
+  if (req.office && !req.office.full) throw new HttpError(403, 'Only the institute admin can apply the ready-made profile.');
+  res.json(await preset.applyPreset(req.user, req.tenant?.code, { sample: req.body?.sample === true }));
+};
