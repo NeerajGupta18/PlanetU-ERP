@@ -297,7 +297,9 @@ export async function demoLogins(req, res) {
 export async function changePassword(req, res) {
   if (await isDemoTenant(req.tenant?.id)) throw new HttpError(403, DEMO_LOCKED);
   const { currentPassword, newPassword } = req.body || {};
-  const { rows: [u] } = await q('select password_hash from users where id = $1', [req.user.id]);
+  const { rows: [u] } = await q('select password_hash, login_id from users where id = $1', [req.user.id]);
+  // The sample sign-ins on a college's demo page are shared: changing one would lock everyone else out
+  if (/^sample-/i.test(u?.login_id || '')) throw new HttpError(403, DEMO_LOCKED);
   if (typeof currentPassword !== 'string' || !(await bcrypt.compare(currentPassword, u.password_hash))) {
     throw new HttpError(400, 'Your current password is incorrect.');
   }

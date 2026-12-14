@@ -25,10 +25,22 @@ Setting it up on the live site (about 5 minutes)
 3. At the top is "Ready-made for Vidya Bhavan College of Commerce, Pune". Keep "Add made-up students and staff for a demo"
    ticked and choose "Set up Vidya Bhavan College of Commerce".
 4. The college details, crest, colour, classes, fee plans, freeship rules and vertical cards are all set in one step.
-   48 made-up students and 5 made-up staff are added, with fees charged and some paid.
-5. Demo student login: institute vidya-bhavan, student SAMPLE-VB-FYBCOM-001, password Student@123.
+   360 made-up students (60 in each class), 15 teachers and 4 office staff, and 6 parents are added, with fees charged
+   and some paid. On the live site this can take up to a minute; wait for the green ticks.
+5. The college's own link: planetu-erp.onrender.com/vidya-bhavan
+   It shows the college crest and colour, with the institute already filled in. While the sample data is on, the
+   "Demo logins" box at the top fills in any role in one click. Tick "I'm not a robot" and sign in.
+     Admin (office)   SAMPLE-ADMIN       Admin@123
+     Accountant       SAMPLE-VB-O01      Employee@123
+     Exam cell        SAMPLE-VB-O02      Employee@123
+     Admission desk   SAMPLE-VB-O03      Employee@123
+     Teacher          SAMPLE-VB-T01      Employee@123
+     Student          SAMPLE-VB-FYB001   Student@123
+     Parent           SAMPLE-PAR01       Parent@123
+   The demo passwords cannot be changed, so a visitor cannot lock others out.
 6. Before real students are added: Settings, "Set up your institute", turn "Sample data" off. Every made-up student,
-   staff member and their fees are removed. The college setup and fee plans stay.
+   staff member, parent, demo login and their fees are removed, and the demo box leaves the sign-in page.
+   The college setup and fee plans stay.
 
 Demo for the college (about 10 minutes)
 A. Home: the college crest and colour; the four desks; fees collected and overdue.
@@ -41,5 +53,7 @@ D. Exam cell, Exam forms: open forms for TY B.Com with SPPU as the exam body. Fi
 E. ID card desk: add a photo, tick students, Print. Show the vertical card, the A4 sheet of 9, and a staff card.
    Scan the QR code on a printed card with a phone: it says the card is valid.
 F. Student view on a phone: four buttons, fees, exam form, ID card, and the Marathi button.
+G. Parent view on a phone (Parent demo login): only their own child, fees and the Pay button, results.
+H. Staff: the Accountant login opens the fee desk, Exam cell opens exam forms, Admission desk opens admissions.
 
 Line to say: "This is your college: your crest, your classes and your own fee structure, ready to use."
