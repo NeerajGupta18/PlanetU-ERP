@@ -12,9 +12,13 @@ import StepBar from '../../components/ui/StepBar.jsx';
 import { useDialogs } from '../../components/ui/Dialogs.jsx';
 import { fmtDate } from '../../utils/dates.js';
 
-const FORMATS = [
+const formats = (vertical) => [
   { key: 'pvc', label: 'PVC card printer', hint: 'One card per page, front then back. For Evolis, Zebra or similar card printers.' },
-  { key: 'a4', label: 'A4 sheet, 10 per page', hint: 'A sheet of fronts, then a sheet of backs. Print both sides on the long edge, laminate and cut.' },
+  { key: 'a4', label: `A4 sheet, ${vertical ? 9 : 10} per page`, hint: 'A sheet of fronts, then a sheet of backs. Print both sides on the long edge, laminate and cut.' },
+];
+const LAYOUTS = [
+  { key: 'horizontal', label: 'Horizontal', hint: 'Landscape card, photo on the left.' },
+  { key: 'vertical', label: 'Vertical', hint: 'Portrait card for a lanyard, photo in the middle.' },
 ];
 const REASONS = [['lost', 'Lost'], ['damaged', 'Damaged'], ['details_changed', 'Details changed'], ['other', 'Other']];
 const STEPS = [{ key: 'photos', label: 'Add photos' }, { key: 'print', label: 'Print cards' }, { key: 'hand', label: 'Hand over and keep the register' }];
@@ -56,6 +60,12 @@ function Desk({ type, format, onFormat }) {
   const filters = useFetch(student ? '/admin/courses' : '/admin/departments');
   const list = useFetch(`/admin/id-cards/people?${qs}`);
   const people = list.data?.people || [];
+  const layout = list.data?.layout || 'horizontal';
+  const pickLayout = async (l) => {
+    if (l === layout) return;
+    setErr(null);
+    try { await api.put('/admin/id-cards/layout', { layout: l }); toast.success(`Cards will print ${l}.`); list.reload(); } catch (e) { setErr(e); }
+  };
   const counts = list.data?.counts;
   const missing = counts ? counts.total - counts.withPhoto : 0;
   const chosen = people.filter((p) => picked.has(p.id));
@@ -109,9 +119,20 @@ function Desk({ type, format, onFormat }) {
         <StepBar steps={STEPS} current={current} done={current === 'print' ? ['photos'] : []} waitingOn="ID card desk" next={next} label="ID card steps" />
       </div>
       <fieldset className="choices" style={{ marginBottom: 12 }}>
+        <legend>Card shape (for the whole college)</legend>
+        <div className="choices__grid">
+          {LAYOUTS.map((l) => (
+            <label key={l.key} className={`choice ${layout === l.key ? 'is-on' : ''}`}>
+              <input type="radio" name={`layout-${type}`} checked={layout === l.key} onChange={() => pickLayout(l.key)} />
+              <span className="choice__with-shape"><i className={`cardshape cardshape--${l.key}`} aria-hidden="true" /><span><strong>{l.label}</strong><small>{l.hint}</small></span></span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="choices" style={{ marginBottom: 12 }}>
         <legend>Print on</legend>
         <div className="choices__grid">
-          {FORMATS.map((f) => (
+          {formats(layout === 'vertical').map((f) => (
             <label key={f.key} className={`choice ${format === f.key ? 'is-on' : ''}`}>
               <input type="radio" name={`format-${type}`} checked={format === f.key} onChange={() => onFormat(f.key)} />
               <span><strong>{f.label}</strong><small>{f.hint}</small></span>

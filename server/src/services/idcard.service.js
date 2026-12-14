@@ -1,5 +1,6 @@
 /**
- * ID cards as print-ready PDFs, built with PDFKit (no headless browser). One drawing of the front and back, placed
+ * ID cards as print-ready PDFs, built with PDFKit (no headless browser). Landscape (the default) or portrait, chosen per
+ * institute on the ID card desk. One drawing of the front and back, placed
  * either on its own CR80 page (3.375" x 2.125", for PVC card printers: front, back, front, back...) or ten to an A4
  * sheet (a sheet of fronts, then a sheet of backs with the columns swapped so they line up when printed both sides on
  * the long edge). The back carries a QR code that opens the public check page. Photo bytes come from the files
@@ -15,6 +16,7 @@ import { drawQr } from './pdfQr.js';
 export const W = 242.6; // 3.375in at 72dpi
 export const H = 153; // 2.125in
 export const FORMATS = ['pvc', 'a4'];
+export const LAYOUTS = ['horizontal', 'vertical'];
 
 function front(doc, x, y, { institute, card: c, term, brand }) {
   const BRAND = brand.color || DEFAULT_BRAND;
@@ -88,6 +90,109 @@ function back(doc, x, y, { institute, card: c, verifyUrl }) {
   doc.restore();
 }
 
+/* ------------------------------------------------------------------ vertical (portrait) cards: 2.125" x 3.375" */
+
+const VW = H; // 153 pt wide
+/** A pale tint of the brand colour (mixed with white) for the stripe under the band. */
+export const tint = (hex, amount = 0.72) => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '')); if (!m) return '#e5e7eb';
+  const n = parseInt(m[1], 16); const mix = (v) => Math.round(v + (255 - v) * amount);
+  return `#${[n >> 16, (n >> 8) & 255, n & 255].map(mix).map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+};
+const VH = W; // 242.6 pt tall
+
+function frontV(doc, x, y, { institute, card: c, term, brand }) {
+  const BRAND = brand.color || DEFAULT_BRAND;
+  const staff = c.holderType === 'employee';
+  doc.save();
+  doc.translate(x, y);
+  doc.rect(0, 0, VW, VH).fill('#ffffff');
+  // Top band: a slot mark for the lanyard punch, the logo, the college name
+  doc.rect(0, 0, VW, 62).fill(BRAND);
+  doc.roundedRect(VW / 2 - 14, 5, 28, 4, 2).fill('#ffffff', 0.55);
+  doc.fillOpacity(1);
+  let ty = 13;
+  if (brand.logo) {
+    doc.circle(VW / 2, 25, 12.5).fill('#ffffff');
+    if (drawLogo(doc, brand.logo, VW / 2 - 10.5, 14.5, 21)) ty = 40;
+  }
+  doc.fillColor('#ffffff').font('Helvetica-Bold').fontSize(6.4)
+    .text(institute.name.toUpperCase(), 8, ty, { width: VW - 16, align: 'center', height: 16, ellipsis: true });
+  doc.rect(0, 62, VW, 11).fill(tint(BRAND));
+  doc.fillColor(BRAND).font('Helvetica-Bold').fontSize(6)
+    .text(staff ? 'STAFF IDENTITY CARD' : `${(term?.student || 'Student').toUpperCase()} IDENTITY CARD`, 0, 65, { width: VW, align: 'center' });
+
+  // Photo, centred
+  const pw = 62; const ph = 74; const px = (VW - pw) / 2; const py = 80;
+  doc.rect(px - 1.5, py - 1.5, pw + 3, ph + 3).lineWidth(1).stroke(BRAND);
+  if (c.photo) {
+    try { doc.image(c.photo, px, py, { fit: [pw, ph], align: 'center', valign: 'center' }); } catch { /* a broken picture is left out */ }
+  } else { doc.fontSize(7).fillColor('#9ca3af').text('Photo', px, py + ph / 2 - 4, { width: pw, align: 'center' }); }
+
+  doc.fillColor('#111827').font('Helvetica-Bold').fontSize(9.5).text(c.name, 6, 160, { width: VW - 12, align: 'center', height: 24, ellipsis: true });
+  let ly = doc.y > 172 ? 184 : 174;
+  doc.font('Helvetica').fontSize(6.6).fillColor('#374151');
+  const line = (label, val) => {
+    if (!val) return;
+    doc.font('Helvetica').fillColor('#6b7280').text(`${label}`, 12, ly, { width: 52, lineBreak: false });
+    doc.font('Helvetica-Bold').fillColor('#111827').text(String(val), 64, ly, { width: VW - 76, height: 8, ellipsis: true, lineBreak: false });
+    ly += 9.5;
+  };
+  if (staff) {
+    line('Staff code', c.code);
+    line('Designation', c.designation);
+    line('Department', c.department);
+  } else {
+    line('PRN', c.code);
+    line(term?.course || 'Class', [c.course, c.section].filter(Boolean).join(' - '));
+    line('Roll no.', c.rollNo);
+  }
+  line('Blood group', c.bloodGroup);
+
+  // Foot band: valid till and card number
+  doc.rect(0, VH - 16, VW, 16).fill(BRAND);
+  doc.fillColor('#ffffff').font('Helvetica').fontSize(5.8)
+    .text([c.validTill ? `Valid till ${fmtDate(c.validTill)}` : null, c.version > 1 ? `Card ${c.cardNo}` : null].filter(Boolean).join('   ·   ') || ' ', 4, VH - 11, { width: VW - 8, align: 'center', lineBreak: false });
+  doc.restore();
+}
+
+function backV(doc, x, y, { institute, card: c, brand, verifyUrl }) {
+  const BRAND = brand.color || DEFAULT_BRAND;
+  doc.save();
+  doc.translate(x, y);
+  doc.rect(0, 0, VW, VH).fill('#ffffff');
+  doc.rect(0, 0, VW, 14).fill(BRAND);
+  doc.roundedRect(VW / 2 - 14, 5, 28, 4, 2).fill('#ffffff', 0.55);
+  doc.fillOpacity(1);
+  const qr = 74;
+  drawQr(doc, verifyUrl, (VW - qr) / 2, 22, qr);
+  doc.fontSize(5.6).font('Helvetica').fillColor('#6b7280').text('Scan to check this card', 0, 22 + qr + 1, { width: VW, align: 'center' });
+  let ly = 112;
+  const line = (label, val) => {
+    if (!val) return;
+    doc.font('Helvetica').fillColor('#6b7280').fontSize(6).text(label, 10, ly, { width: VW - 20 });
+    doc.font('Helvetica-Bold').fillColor('#111827').fontSize(6.6).text(String(val), 10, ly + 7.5, { width: VW - 20, height: 8, ellipsis: true, lineBreak: false });
+    ly += 19;
+  };
+  if (c.holderType === 'student') {
+    line('Date of birth', c.dob ? fmtDate(c.dob) : null);
+    line('Emergency contact', c.emergency);
+  } else {
+    line('Joined', c.joinDate ? fmtDate(c.joinDate) : null);
+  }
+  ly = Math.max(ly, 150);
+  doc.moveTo(10, ly).lineTo(VW - 10, ly).lineWidth(0.5).stroke('#d1d5db');
+  doc.font('Helvetica-Bold').fontSize(6).fillColor('#111827').text('If found, please return to:', 10, ly + 5, { width: VW - 20 });
+  doc.font('Helvetica').fontSize(5.8).fillColor('#374151');
+  doc.text(institute.name, 10, ly + 13, { width: VW - 20, height: 14, ellipsis: true });
+  doc.text([institute.address, institute.city].filter(Boolean).join(', ') || '-', 10, doc.y + 1, { width: VW - 20, height: 14, ellipsis: true });
+  doc.text([institute.phone, institute.email].filter(Boolean).join('  ·  '), 10, doc.y + 1, { width: VW - 20, height: 8, ellipsis: true, lineBreak: false });
+  doc.moveTo(VW - 70, VH - 30).lineTo(VW - 10, VH - 30).lineWidth(0.5).stroke('#9ca3af');
+  doc.fontSize(5.6).fillColor('#6b7280').text('Principal', VW - 70, VH - 27, { width: 60, align: 'center' });
+  doc.fontSize(5).text('Property of the institute. Return on leaving.', 10, VH - 13, { width: VW - 20, align: 'center' });
+  doc.restore();
+}
+
 /** Reads photo bytes for each card. Call after the request's transaction has committed. */
 async function loadPhotos(cards) {
   for (const c of cards) {
@@ -100,29 +205,34 @@ async function loadPhotos(cards) {
  * Streams the cards. format 'pvc': one CR80 page per side (front then back) for card printers.
  * format 'a4': ten cards per sheet, fronts then backs (columns swapped), with thin cut lines.
  */
-export async function streamCards(res, { institute, brand, term, cards, format = 'pvc', verifyBase, filename }) {
+export async function streamCards(res, { institute, brand, term, cards, format = 'pvc', layout = 'horizontal', verifyBase, filename }) {
   if (!cards.length) throw new HttpError(404, 'No cards to print.');
   await loadPhotos(cards);
   res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="${filename}"`, 'Cache-Control': 'private, no-store' });
   const doc = new PDFDocument({ autoFirstPage: false, info: { Title: `ID cards: ${institute.name}`, Author: institute.name } });
   doc.pipe(res);
   const ctx = (c) => ({ institute, card: c, term, brand, verifyUrl: `${verifyBase}/${c.token}` });
+  const vertical = layout === 'vertical';
+  const cw = vertical ? VW : W; const ch = vertical ? VH : H;
+  const drawFront = vertical ? frontV : front; const drawBack = vertical ? backV : back;
   if (format === 'a4') {
-    const PW = 595.28; const PH = 841.89; const gx = 14; const gy = 8;
-    const mx = (PW - (2 * W + gx)) / 2; const my = (PH - (5 * H + 4 * gy)) / 2;
-    const pos = (i, mirror) => { const col = i % 2; const row = Math.floor(i / 2); return [mx + (mirror ? 1 - col : col) * (W + gx), my + row * (H + gy)]; };
-    const cut = (x, y) => doc.save().rect(x - 0.5, y - 0.5, W + 1, H + 1).lineWidth(0.3).dash(2, { space: 2 }).strokeColor('#9ca3af').stroke().undash().restore();
-    for (let s = 0; s < cards.length; s += 10) {
-      const sheet = cards.slice(s, s + 10);
+    // Landscape cards: 2 x 5 = 10 a sheet. Portrait cards: 3 x 3 = 9 a sheet.
+    const cols = vertical ? 3 : 2; const rows = vertical ? 3 : 5; const per = cols * rows;
+    const PW = 595.28; const PH = 841.89; const gx = 14; const gy = vertical ? 12 : 8;
+    const mx = (PW - (cols * cw + (cols - 1) * gx)) / 2; const my = (PH - (rows * ch + (rows - 1) * gy)) / 2;
+    const pos = (i, mirror) => { const col = i % cols; const row = Math.floor(i / cols); return [mx + (mirror ? cols - 1 - col : col) * (cw + gx), my + row * (ch + gy)]; };
+    const cut = (x, y) => doc.save().rect(x - 0.5, y - 0.5, cw + 1, ch + 1).lineWidth(0.3).dash(2, { space: 2 }).strokeColor('#9ca3af').stroke().undash().restore();
+    for (let s = 0; s < cards.length; s += per) {
+      const sheet = cards.slice(s, s + per);
       doc.addPage({ size: 'A4', margin: 0 });
-      sheet.forEach((c, i) => { const [x, y] = pos(i, false); front(doc, x, y, ctx(c)); cut(x, y); });
+      sheet.forEach((c, i) => { const [x, y] = pos(i, false); drawFront(doc, x, y, ctx(c)); cut(x, y); });
       doc.addPage({ size: 'A4', margin: 0 });
-      sheet.forEach((c, i) => { const [x, y] = pos(i, true); back(doc, x, y, ctx(c)); cut(x, y); });
+      sheet.forEach((c, i) => { const [x, y] = pos(i, true); drawBack(doc, x, y, ctx(c)); cut(x, y); });
     }
   } else {
     for (const c of cards) {
-      doc.addPage({ size: [W, H], margin: 0 }); front(doc, 0, 0, ctx(c));
-      doc.addPage({ size: [W, H], margin: 0 }); back(doc, 0, 0, ctx(c));
+      doc.addPage({ size: [cw, ch], margin: 0 }); drawFront(doc, 0, 0, ctx(c));
+      doc.addPage({ size: [cw, ch], margin: 0 }); drawBack(doc, 0, 0, ctx(c));
     }
   }
   doc.end();

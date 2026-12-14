@@ -176,6 +176,7 @@ router.get('/id-cards/people', idCards.holders);
 router.post('/id-cards/issue', idCards.issue);
 router.get('/id-cards/print.pdf', idCards.print);
 router.get('/id-cards/register', idCards.register);
+router.put('/id-cards/layout', idCards.setLayout);
 router.post('/id-cards/:type/:id/reissue', idCards.reissue);
 router.post('/id-cards/:type/:id/cancel', idCards.cancel);
 router.put('/id-cards/employee/:id/details', idCards.staffDetails);
