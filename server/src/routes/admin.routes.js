@@ -400,6 +400,8 @@ router.post('/setup/teachers', setup.addTeacher);
 router.post('/setup/invite', setup.invite);
 router.put('/setup/sample-data', setup.sampleData);
 router.put('/setup/college', setup.saveCollege);
+router.get('/setup/preset', setup.presetInfo);
+router.post('/setup/preset', setup.applyPreset);
 router.get('/setup/structure', setup.structure);
 router.post('/setup/template', setup.applyTemplate);
 router.put('/setup/seats', setup.saveSeats);

@@ -16,7 +16,7 @@ import { audit } from '../db/audit.js';
 import { readSetup, writeSetup, SAMPLE_COURSE } from './setup.service.js';
 import { usageOf } from './courses.service.js';
 import {
-  DEFAULT_SEATS, DEGREE_PROGRAMMES, DEGREE_YEARS, EXAM_BODIES, JUNIOR_STANDARDS, JUNIOR_STREAMS, LEVELS, SECTIONS,
+  DEFAULT_SEATS, DEGREE_PROGRAMMES, EXAM_BODIES, JUNIOR_STANDARDS, JUNIOR_STREAMS, LEVELS, SECTIONS, yearsOf,
 } from '../config/collegeTemplates.js';
 
 /* ------------------------------------------------------------------ step 2: what the college runs */
@@ -70,14 +70,14 @@ export function planClasses({ levels, sections, streams = [], programmes = [] })
       const p = DEGREE_PROGRAMMES[key];
       if (!p) throw new HttpError(400, 'Choose programmes from the list.');
       const secs = p.unaidedOnly ? ['unaided'] : sections;
-      for (const yr of DEGREE_YEARS) {
+      for (const yr of yearsOf(p)) {
         for (const sec of secs) {
           const tag = split && !p.unaidedOnly;
           out.push({
-            code: `${yr.key}-${p.short}${tag ? `-${SECTION_CODE[sec]}` : ''}`,
-            name: `${yr.name} ${p.name}${tag ? ` (${SECTION_WORD[sec]})` : ''}`,
-            fullName: `${yr.name} ${p.full}${tag ? `, ${SECTION_WORD[sec].toLowerCase()} section` : ''}`,
-            level: 'degree', stream: p.name, section: sec, seats: DEFAULT_SEATS.degree, years: 1,
+            code: `${yr.key ? `${yr.key}-` : ''}${p.short}${tag ? `-${SECTION_CODE[sec]}` : ''}`,
+            name: `${yr.name ? `${yr.name} ` : ''}${p.name}${tag ? ` (${SECTION_WORD[sec]})` : ''}`,
+            fullName: `${yr.name ? `${yr.name} ` : ''}${p.full}${tag ? `, ${SECTION_WORD[sec].toLowerCase()} section` : ''}`,
+            level: 'degree', stream: p.name, section: sec, seats: p.seats || DEFAULT_SEATS.degree, years: 1,
             groups: [],
           });
         }

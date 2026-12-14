@@ -28,6 +28,10 @@ Status: Phases 0 to 4 merged. Phase 5 (exam forms, hall tickets, migration 037) 
 - Phase 5 adds: Exam cell, Exam forms (rounds with mode board/university/autonomous, eligibility from attendance and dues, exam fee into student fees, approval, seat numbers, hall tickets with QR, CSV list for the board or university). Public check page /verify/:code/:kind/:token.
 - Phase 6 adds: ID card desk for students and staff (PVC and A4 10-up), card register with reissue and cancel, QR check, staff photo and blood group, English/Marathi switch for students and parents (client/src/i18n).
 
+Client customisation (Vidya Bhavan College of Commerce, Pune), two more branches:
+- Phase 7 (`phase-7-vertical-id-cards`): card shape per college (horizontal default, vertical portrait), portrait PVC cards and 9-up A4 sheets; stored as `idCardLayout` in the setup settings.
+- Phase 8 (`phase-8-vidya-bhavan`): ready-made college profiles in `server/src/config/collegePresets.js`, offered only to tenants whose code is listed (vidya-bhavan). One click applies details, logo (`server/assets/presets/`), colour, SPPU, B.Com/M.Com/DBFI classes and seats, fee plans from the college's own 2026-27 fee structure, freeship rules, vertical cards, and optional SAMPLE- demo students and staff (removed by "Sample data: off"). Demo guide: docs/guides/vidya-bhavan-demo.txt.
+
 How delivery works now (overrides "HOW A DAY RUNS" steps 6 and 7 below):
 - Build on a branch named `phase-N-<short-name>`, run `npm run db:setup` and the full test suite, push the branch and open a pull request.
 - Do NOT merge. Neeraj reviews and merges on GitHub; Render then deploys from `main`.

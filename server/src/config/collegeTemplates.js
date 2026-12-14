@@ -68,8 +68,14 @@ export const DEGREE_PROGRAMMES = {
   ba: { name: 'B.A.', full: 'Bachelor of Arts', short: 'BA' },
   bca: { name: 'BCA', full: 'Bachelor of Computer Applications', short: 'BCA', unaidedOnly: true },
   bba: { name: 'BBA', full: 'Bachelor of Business Administration', short: 'BBA', unaidedOnly: true },
+  mcom: { name: 'M.Com', full: 'Master of Commerce', short: 'MCOM', years: 'pg', seats: 60 },
+  dbfi: { name: 'DBFI', full: 'Diploma in Banking, Finance and Insurance', short: 'DBFI', years: 'one', seats: 60, unaidedOnly: true },
 };
 export const DEGREE_YEARS = [{ key: 'FY', name: 'FY' }, { key: 'SY', name: 'SY' }, { key: 'TY', name: 'TY' }];
+// Two-year postgraduate courses (M.Com: FY and SY, as Pune colleges name them) and one-year diplomas
+export const PG_YEARS = [{ key: 'FY', name: 'FY' }, { key: 'SY', name: 'SY' }];
+export const ONE_YEAR = [{ key: '', name: '' }];
+export const yearsOf = (p) => (p.years === 'pg' ? PG_YEARS : p.years === 'one' ? ONE_YEAR : DEGREE_YEARS);
 
 /** A starting intake per class (one division of 120, as most Pune junior colleges run) that the college edits. */
 export const DEFAULT_SEATS = { junior: 120, degree: 120 };

@@ -285,6 +285,7 @@ export async function setSampleData(admin, on) {
     return { sampleData: true, students: SAMPLE_STUDENTS.length };
   }
   const { rowCount } = await q('delete from students where student_code ilike $1', [SAMPLE_LIKE]);
+  await q('delete from employees where emp_code ilike $1', [SAMPLE_LIKE]); // made-up staff from a ready-made profile
   let kept = null;
   const { rows: [course] } = await q('select id from courses where lower(code) = lower($1)', [SAMPLE_COURSE]);
   if (course) {
