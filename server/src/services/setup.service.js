@@ -284,6 +284,7 @@ export async function setSampleData(admin, on) {
     await audit(admin, 'setup.sample_on', 'institute', null, { students: made });
     return { sampleData: true, students: SAMPLE_STUDENTS.length };
   }
+  await q('delete from users where login_id ilike $1', [SAMPLE_LIKE]); // demo sign-ins from a ready-made profile
   const { rowCount } = await q('delete from students where student_code ilike $1', [SAMPLE_LIKE]);
   await q('delete from employees where emp_code ilike $1', [SAMPLE_LIKE]); // made-up staff from a ready-made profile
   let kept = null;

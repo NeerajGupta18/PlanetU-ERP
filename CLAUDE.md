@@ -31,6 +31,7 @@ Status: Phases 0 to 4 merged. Phase 5 (exam forms, hall tickets, migration 037) 
 Client customisation (Vidya Bhavan College of Commerce, Pune), two more branches:
 - Phase 7 (`phase-7-vertical-id-cards`): card shape per college (horizontal default, vertical portrait), portrait PVC cards and 9-up A4 sheets; stored as `idCardLayout` in the setup settings.
 - Phase 8 (`phase-8-vidya-bhavan`): ready-made college profiles in `server/src/config/collegePresets.js`, offered only to tenants whose code is listed (vidya-bhavan). One click applies details, logo (`server/assets/presets/`), colour, SPPU, B.Com/M.Com/DBFI classes and seats, fee plans from the college's own 2026-27 fee structure, freeship rules, vertical cards, and optional SAMPLE- demo students and staff (removed by "Sample data: off"). Demo guide: docs/guides/vidya-bhavan-demo.txt.
+- Phase 9 (`phase-9-vidya-bhavan-demo`): the college's own sign-in link /vidya-bhavan (also /college/:code for any college with a profile): crest, name and colour, institute code filled in, one-click demo logins for every role shown only while sample data is on (GET /api/auth/college/:code). Sample data is 360 students (60 per class), 15 teachers + 4 office staff with staff roles, 6 parents; all SAMPLE- logins are removed by "Sample data: off" and their passwords cannot be changed.
 
 How delivery works now (overrides "HOW A DAY RUNS" steps 6 and 7 below):
 - Build on a branch named `phase-N-<short-name>`, run `npm run db:setup` and the full test suite, push the branch and open a pull request.

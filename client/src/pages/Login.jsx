@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import {
   AlertCircle, Briefcase, Building2, Eye, EyeOff, GraduationCap, LockKeyhole, LogIn, ShieldCheck, UserCog, UserRound, Users,
 } from 'lucide-react';
@@ -43,12 +43,19 @@ function initialCode() {
   return initialInstituteCode(window.location.hostname, saved);
 }
 
-export default function Login() {
+/**
+ * The sign-in page. Opened at a college's own link (for example /vidya-bhavan, see App.jsx) it wears that college's
+ * crest, name and colour, fills in its institute code, and offers its one-click demo sign-ins while sample data is on.
+ */
+export default function Login({ college: collegeProp }) {
   const { user, login } = useAuth();
   const navigate = useNavigate();
+  const params = useParams();
+  const collegeCode = (collegeProp || params.college || '').toLowerCase();
+  const [college, setCollege] = useState(null);
 
   const [role, setRole] = useState('student');
-  const [tenantCode, setTenantCode] = useState(initialCode);
+  const [tenantCode, setTenantCode] = useState(() => collegeCode || initialCode());
   const [instituteName, setInstituteName] = useState('');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -60,8 +67,25 @@ export default function Login() {
   const [demo, setDemo] = useState(null); // the sample sign-ins, when the server is in demo mode
 
   useEffect(() => {
+    if (collegeCode) return; // a college page shows only that college's own demo sign-ins
     api.get('/auth/demo-logins').then((d) => { if (d.enabled) setDemo(d); }).catch(() => {});
-  }, []);
+  }, [collegeCode]);
+
+  useEffect(() => {
+    if (!collegeCode) return;
+    api.get(`/auth/college/${encodeURIComponent(collegeCode)}`).then((c) => {
+      setCollege(c); setTenantCode(c.code);
+      if (c.demo) setDemo({ institutes: [{ code: c.code, name: c.name, logins: c.demo.logins }], note: c.demo.note });
+    }).catch(() => setCollege(false));
+  }, [collegeCode]);
+
+  // The college's colour on its own page
+  useEffect(() => {
+    if (!college?.color) return undefined;
+    const root = document.documentElement; const before = root.style.getPropertyValue('--planetu');
+    root.style.setProperty('--planetu', college.color);
+    return () => { if (before) root.style.setProperty('--planetu', before); else root.style.removeProperty('--planetu'); };
+  }, [college?.color]);
 
   // Show which institute the code belongs to, so a typo is obvious before signing in
   useEffect(() => {
@@ -118,24 +142,59 @@ export default function Login() {
     setError('');
   };
 
+  const demoPanel = demo && (
+            <div className="login__demo-panel">
+              <div className="login__demo-head"><ShieldCheck size={15} /> Demo logins <span className="login__demo-tag">{college ? 'SAMPLE DATA' : 'TEST MODE'}</span></div>
+              <p>Click a role to fill in the form, then tick &ldquo;I&apos;m not a robot&rdquo; and sign in. Everything here is fictional sample data.</p>
+              {demo.institutes.map((inst) => (
+                <div key={inst.code} className="login__demo-inst">
+                  {!college && <strong>{inst.name}</strong>}
+                  <div className="login__demos">
+                    {inst.logins.map((l) => (
+                      <button key={`${l.role}-${l.id}`} type="button" className="login__demo" onClick={() => pickDemo(inst, l)}>{l.label || ROLES.find((r) => r.value === l.role).label}</button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+  );
+
   return (
     <div className="login">
       <Suspense fallback={null}><GetTheAppBanner /></Suspense>
       <aside className="login__aside">
         <div className="login__aside-inner">
-          <span className="login__mark"><BrandMark size={34} /></span>
-          <h1>{BRAND.name}</h1>
-          <p className="login__lead">{BRAND.tagline}.</p>
+          {college ? (
+            <>
+              {college.logo && <span className="login__mark login__mark--college"><img src={`/api/auth/college/${college.code}/logo?v=${college.logoVersion || ''}`} alt="" /></span>}
+              <h1>{college.name}</h1>
+              <p className="login__lead">{college.tagline || college.city}</p>
+              <p className="login__powered">College ERP by {BRAND.name}</p>
+            </>
+          ) : (
+            <>
+              <span className="login__mark"><BrandMark size={34} /></span>
+              <h1>{BRAND.name}</h1>
+              <p className="login__lead">{BRAND.tagline}.</p>
+            </>
+          )}
         </div>
       </aside>
 
       <main className="login__panel">
         <form className="login__card" onSubmit={onSubmit} noValidate>
+          {college && (
+            <div className="login__college">
+              {college.logo && <img src={`/api/auth/college/${college.code}/logo?v=${college.logoVersion || ''}`} alt="" />}
+              <strong>{college.name}</strong>
+            </div>
+          )}
           <h2>Sign in</h2>
           <p className="login__hint">Choose your role, then enter your credentials.</p>
+          {demo && college && demoPanel}
 
           <div className="roles" role="radiogroup" aria-label="Sign in as">
-            {ROLES.map(({ value, label, icon: Icon }) => (
+            {ROLES.filter((r) => !college || r.value !== 'super_admin').map(({ value, label, icon: Icon }) => (
               <button
                 key={value} type="button" role="radio" aria-checked={role === value}
                 className={`roles__item ${role === value ? 'is-active' : ''}`}
@@ -156,7 +215,7 @@ export default function Login() {
                   onChange={(e) => setTenantCode(e.target.value)} placeholder="e.g. horizon-college"
                 />
               </div>
-              {instituteName && <p className="login__institute">{instituteName}</p>}
+              {instituteName && !college && <p className="login__institute">{instituteName}</p>}
             </>
           )}
 
@@ -192,22 +251,7 @@ export default function Login() {
             {busy ? <span className="spinner spinner--sm spinner--light" /> : <LogIn size={17} />} Sign in as {current.label}
           </button>
 
-          {demo && (
-            <div className="login__demo-panel">
-              <div className="login__demo-head"><ShieldCheck size={15} /> Demo logins <span className="login__demo-tag">TEST MODE</span></div>
-              <p>Click a role to fill in the form, then tick &ldquo;I&apos;m not a robot&rdquo; and sign in. Everything here is fictional sample data.</p>
-              {demo.institutes.map((inst) => (
-                <div key={inst.code} className="login__demo-inst">
-                  <strong>{inst.name}</strong>
-                  <div className="login__demos">
-                    {inst.logins.map((l) => (
-                      <button key={`${l.role}-${l.id}`} type="button" className="login__demo" onClick={() => pickDemo(inst, l)}>{l.label || ROLES.find((r) => r.value === l.role).label}</button>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+          {demo && !college && demoPanel}
 
           {!demo && import.meta.env.DEV && (
             <div className="login__demos">

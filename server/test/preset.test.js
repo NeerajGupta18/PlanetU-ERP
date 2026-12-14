@@ -24,8 +24,8 @@ const call = async (method, path, { cookie = admin, body } = {}) => {
   let b = null; try { b = await r.clone().json(); } catch { /* binary */ }
   return { status: r.status, body: b, res: r };
 };
-const login = async (code, identifier, password) => {
-  const r = await fetch(`${base}/api/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tenantCode: code, role: 'admin', identifier, password, captchaToken: issueCaptchaToken() }) });
+const login = async (code, identifier, password, role = 'admin') => {
+  const r = await fetch(`${base}/api/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tenantCode: code, role, identifier, password, captchaToken: issueCaptchaToken() }) });
   assert.equal(r.status, 200);
   return r.headers.getSetCookie().map((c) => c.split(';')[0]).find((c) => c.startsWith(`${env.COOKIE_NAME}=`));
 };
@@ -120,8 +120,9 @@ describe('Phase 8: the Vidya Bhavan ready-made profile', () => {
 
   it('sample data is made up, charged and partly paid once, and "Sample data: off" removes all of it', async () => {
     const r = await call('POST', '/api/admin/setup/preset', { body: { sample: true } });
-    assert.equal(r.body.sample.students, 48);
-    assert.equal(r.body.sample.staff, 5);
+    assert.equal(r.body.sample.students, 360, '60 in each of the six classes');
+    assert.equal(r.body.sample.staff, 19, '15 teachers and 4 office staff');
+    assert.equal(r.body.sample.parents, 6);
     assert.ok(r.body.sample.paid > 0);
     const c1 = await counts();
     const r2 = await call('POST', '/api/admin/setup/preset', { body: { sample: true } });
@@ -129,7 +130,31 @@ describe('Phase 8: the Vidya Bhavan ready-made profile', () => {
     assert.deepEqual(await counts(), c1);
     const emails = await inTenant(async () => (await q("select count(*)::int as n from students where student_code ilike 'SAMPLE-%' and email not like '%@example.invalid'")).rows[0].n);
     assert.equal(emails, 0, 'no real-looking email addresses');
+    // The college's own sign-in page now offers the one-click demo sign-ins, and each one really signs in
+    const page = await call('GET', `/api/auth/college/${CODE}`, { cookie: null });
+    assert.equal(page.body.name, 'Vidya Bhavan College of Commerce');
+    assert.equal(page.body.color, '#3D2B99');
+    assert.deepEqual(page.body.demo.logins.map((l) => l.label), ['Admin (office)', 'Accountant', 'Exam cell', 'Admission desk', 'Teacher', 'Student', 'Parent']);
+    const logo = await call('GET', `/api/auth/college/${CODE}/logo`, { cookie: null });
+    assert.equal(logo.res.headers.get('content-type'), 'image/png');
+    for (const l of page.body.demo.logins) assert.ok(await login(CODE, l.id, l.password, l.role), `${l.label} signs in`);
+    // The accountant opens the fee desk; the parent sees only their own child
+    const acct = await login(CODE, 'SAMPLE-VB-O01', 'Employee@123', 'employee');
+    assert.equal((await call('GET', '/api/admin/fees/summary', { cookie: acct })).status, 200);
+    const parent = await login(CODE, 'SAMPLE-PAR01', 'Parent@123', 'parent');
+    const kids = await call('GET', '/api/parent/children', { cookie: parent });
+    assert.deepEqual(kids.body.children.map((k) => k.studentCode), ['SAMPLE-VB-FYB001']);
+    // A shared demo password cannot be changed (it would lock everyone else out)
+    const ch = await call('POST', '/api/auth/change-password', { cookie: parent, body: { currentPassword: 'Parent@123', newPassword: 'Changed@12345' } });
+    assert.equal(ch.status, 403);
+    // Another college has no such page
+    assert.equal((await call('GET', '/api/auth/college/demo-college', { cookie: null })).status, 404);
+
     assert.equal((await call('PUT', '/api/admin/setup/sample-data', { body: { on: false } })).status, 200);
+    const after3 = await call('GET', `/api/auth/college/${CODE}`, { cookie: null });
+    assert.equal(after3.body.demo, null, 'no demo sign-ins once the sample data is off');
+    const left = await inTenant(async () => (await q("select count(*)::int as n from users where login_id ilike 'SAMPLE-%'")).rows[0].n);
+    assert.equal(left, 0, 'every demo sign-in is removed');
     const c2 = await counts();
     assert.equal(c2.students, 1, 'only the test student is left');
     assert.equal(c2.staff, 0);
