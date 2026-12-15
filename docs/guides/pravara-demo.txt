@@ -1,0 +1,63 @@
+PlanetU ERP
+Pravara Institute of Medical Sciences: demo guide
+
+What is ready
+The ERP is set up the way Pravara Institute of Medical Sciences (Deemed to be University), Loni runs, using details from
+the university's own website, pravara.com:
+- The university name, address, phone and email, with its green crest and colour. Certificates and ID cards are signed
+  by the Registrar.
+- A deemed university that runs its own exams, so exam forms, seat numbers and hall tickets are all done in the ERP.
+- Six courses with every year and their seats:
+  MBBS: Phase I, Phase II, Phase III Part 1 and Part 2 (200 seats each)
+  BDS, B.P.Th., B.Sc. Nursing, B.Pharm: First, Second, Third and Final Year (100 seats each)
+  BAMS: First, Second and Third Professional (100 seats each)
+- First-year fee plans for 2026-27, exactly as printed in the university's own admission notices (Indian candidates,
+  payable at admission, hostel and mess included where the notice includes them):
+  MBBS 21,54,500; BDS 5,51,750; BAMS 6,78,300; B.P.Th. 3,57,250; B.Sc. Nursing 1,18,500; B.Pharm 1,02,750.
+- No freeship rules: state freeship does not apply to a deemed university. Categories are still recorded.
+- Vertical (portrait) ID cards for students and staff, with a QR code on the back.
+
+Things to confirm with the university
+- Seat numbers (taken from public course listings; B.Pharm 100 is a starting figure).
+- Fees for second year onwards (the notices give first-year fees; they say fees stay the same for three years).
+- NRI fees (in US dollars in the notices; the demo uses the Indian fees).
+- Whether to add other courses: P.B.B.Sc. Nursing, B.Sc. allied courses, GNM, MD/MS, MDS and the other PG courses.
+
+Setting it up on the live site (about 5 minutes)
+1. Sign in as PlanetU Super Admin. Add institute: type University, code pravara, and the admin's name, email and
+   password. Keep the trial plan and the core modules.
+2. Sign in to pravara as that admin. Open Settings, "Set up your institute".
+3. At the top is "Ready-made for Pravara Institute of Medical Sciences, Loni". Keep "Add made-up students and staff for
+   a demo" ticked and choose "Set up Pravara Institute of Medical Sciences".
+4. The details, crest, colour, own exams, 23 classes, fee plans and vertical cards are all set in one step.
+   360 made-up students (60 in the first year of each course), 15 teachers and 4 office staff, and 6 parents are added,
+   with fees charged and some paid. On the live site this can take up to a minute; wait for the green ticks.
+5. The university's own link: planetu-erp.onrender.com/pravara
+   It shows the crest and colour, with the institute already filled in. While the sample data is on, the
+   "Demo logins" box at the top fills in any role in one click. Tick "I'm not a robot" and sign in.
+     Admin (office)   SAMPLE-ADMIN       Admin@123
+     Accountant       SAMPLE-PR-O01      Employee@123
+     Exam cell        SAMPLE-PR-O02      Employee@123
+     Admission desk   SAMPLE-PR-O03      Employee@123
+     Teacher          SAMPLE-PR-T01      Employee@123
+     Student (MBBS)   SAMPLE-PR-MBB001   Student@123
+     Parent           SAMPLE-PAR01       Parent@123
+   The demo passwords cannot be changed, so a visitor cannot lock others out.
+6. Before real students are added: Settings, "Set up your institute", turn "Sample data" off. Every made-up student,
+   staff member, parent, demo login and their fees are removed, and the demo box leaves the sign-in page.
+   The setup and fee plans stay.
+
+Demo for the university (about 10 minutes)
+A. Home: the crest and colour; the four desks; fees collected and overdue.
+B. Fee counter, Fee plans: open MBBS First Year 2026-27 and show the heads exactly as in the admission notice.
+   Collect a payment and print the receipt.
+C. Admission desk: the 3-step phone form for a new student.
+D. Exam cell, Exam forms: open forms for Phase I MBBS as the university's own exam. Fill for the whole class, approve
+   the paid forms, give seat numbers and print hall tickets with a QR code.
+E. ID card desk: add a photo, tick students, Print. Show the vertical card, the A4 sheet of 9, and a staff card.
+   Scan the QR code on a printed card with a phone: it says the card is valid.
+F. Student view on a phone: four buttons, fees, exam form, hall ticket, ID card, and the Marathi button.
+G. Parent view on a phone (Parent demo login): only their own child, fees and the Pay button, results.
+H. Staff: the Accountant login opens the fee desk, Exam cell opens exam forms, Admission desk opens admissions.
+
+Line to say: "This is your university: your crest, your courses and your own fees, ready to use."

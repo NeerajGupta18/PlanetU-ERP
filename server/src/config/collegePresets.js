@@ -14,6 +14,7 @@ export const PRESETS = {
     key: 'vidya-bhavan',
     codes: ['vidya-bhavan', 'vidyabhavan', 'vbcc', 'vidya-bhavan-demo'],
     title: 'Vidya Bhavan College of Commerce, Pune',
+    blurb: 'One click sets up the college the way it really runs: name, address, principal, logo and colour; SPPU degree classes (B.Com, M.Com, DBFI) with seats; the 2026-27 fee plans from the college\'s own fee structure; freeship for backward-class students; and vertical ID cards. Every screen can still be changed afterwards.',
     profile: {
       name: 'Vidya Bhavan College of Commerce',
       shortName: 'Vidya Bhavan',
@@ -36,6 +37,7 @@ export const PRESETS = {
     seats: { 'FY-BCOM': 120, 'SY-BCOM': 120, 'TY-BCOM': 120, 'FY-MCOM': 60, 'SY-MCOM': 60, DBFI: 60 },
     idCardLayout: 'vertical',
     feeDue: '2026-07-15',
+    feeSource: "college's own fee structure",
     // Fee plan per class. "(college)" marks the college's own fees, which every category pays.
     plans: [
     {
@@ -204,6 +206,23 @@ export const PRESETS = {
       ],
     },
     ],
+    // Demo data: 60 made-up students in each class, 15 teachers and 4 office staff (codes SAMPLE-VB-...)
+    sample: {
+      tag: 'VB',
+      classes: [['FY-BCOM', 'FYB', 2008], ['SY-BCOM', 'SYB', 2007], ['TY-BCOM', 'TYB', 2006], ['FY-MCOM', 'FYM', 2005], ['SY-MCOM', 'SYM', 2004], ['DBFI', 'DBF', 2005]],
+      staff: [
+        ['T01', 'Samuel Rao', 'Associate Professor', 'Commerce'], ['T02', 'Joyce Jacob', 'Assistant Professor', 'Commerce'],
+        ['T03', 'Sumita David', 'Assistant Professor', 'Accountancy'], ['T04', 'Prashant Ghule', 'Associate Professor', 'Accountancy'],
+        ['T05', 'Rekha Menon', 'Assistant Professor', 'Economics'], ['T06', 'Ajay Waghmare', 'Assistant Professor', 'Economics'],
+        ['T07', 'Leena Castelino', 'Assistant Professor', 'Business Law'], ['T08', 'Manoj Kale', 'Assistant Professor', 'Business Law'],
+        ['T09', 'Swati Apte', 'Assistant Professor', 'English'], ['T10', 'Gregory Pinto', 'Assistant Professor', 'Marketing'],
+        ['T11', 'Kavita Raut', 'Assistant Professor', 'Banking and Finance'], ['T12', 'Imran Sayyed', 'Assistant Professor', 'Banking and Finance'],
+        ['T13', 'Nandini Karve', 'Assistant Professor', 'Computer Applications'], ['T14', 'Vivek Shirke', 'Assistant Professor', 'Business Statistics'],
+        ['T15', 'Agnes Mascarenhas', 'Librarian', 'Library'],
+        ['O01', 'Lata Pillai', 'Accountant', 'Office', 'accountant'], ['O02', 'Dinesh Bhalerao', 'Exam Coordinator', 'Office', 'exam_cell'],
+        ['O03', 'Rupali Ingale', 'Admission Clerk', 'Office', 'admission_officer'], ['O04', 'Anil Kamble', 'Office Superintendent', 'Office'],
+      ],
+    },
     // The fee structure's "B.C. & O.B.C." column: tuition and admission fees are not charged (government freeship
     // through MahaDBT), and library and gymkhana fees are 20% lower. Exact for B.Com; M.Com's printed column differs
     // slightly (library fees are not reduced there).
@@ -213,6 +232,119 @@ export const PRESETS = {
       { category, head: 'Library Fees', percent: 20, payer: 'government', scheme: 'Freeship (MahaDBT)' },
       { category, head: 'Gymkhana Fees', percent: 20, payer: 'government', scheme: 'Freeship (MahaDBT)' },
     ]),
+  },
+
+  /**
+   * Pravara Institute of Medical Sciences (Deemed to be University), Loni, Ahmednagar: details from pravara.com (home
+   * and contact pages); fees from the university's own 2026-27 counselling notifications (MBBS and BDS, BAMS round 1,
+   * and the PIMS-AICET UG allied courses), the amounts payable at admission for Indian candidates, signed by the
+   * Registrar. Intakes from public course listings (B.Pharm intake is a starting figure the university edits). As a
+   * deemed university it runs its own exams (autonomous) and state freeship does not apply, so there are no category
+   * rules. The logo and colour are the ones on pravara.com, for the university's own demo.
+   */
+  pravara: {
+    key: 'pravara',
+    codes: ['pravara', 'pims', 'pims-loni', 'pravara-demo'],
+    title: 'Pravara Institute of Medical Sciences, Loni',
+    blurb: 'One click sets up the university the way it really runs: name, address, logo and colour; its own exams (deemed university); MBBS, BDS, B.P.Th., B.Sc. Nursing, B.Pharm and BAMS with every year and their seats; the 2026-27 first-year fee plans from its own admission notices; and vertical ID cards. Every screen can still be changed afterwards.',
+    profile: {
+      name: 'Pravara Institute of Medical Sciences',
+      shortName: 'PIMS',
+      tagline: 'Deemed to be University · Value Based Education, Research Based Health Care',
+      address: 'A/p Loni, Tal. Rahata, Dist. Ahmednagar',
+      city: 'Loni', state: 'Maharashtra', pincode: '413736',
+      phone: '+91-2422-273600', email: 'contact@pmtpims.org', website: 'https://www.pravara.com',
+    },
+    stamp: { stampText: 'Pravara Institute of Medical Sciences', stampSub: 'Deemed to be University, Loni 413736', signatory: 'Registrar', signatoryTitle: '' },
+    brandColor: '#127C3C',
+    logoFile: 'pravara-logo.png',
+    academicYear: { name: '2026-27', start: '2026-08-01', end: '2027-07-31' },
+    college: { levels: ['degree'], sections: ['unaided'], examBody: { degree: 'autonomous' }, university: '' },
+    affiliation: {
+      university: 'Pravara Institute of Medical Sciences (Deemed to be University)', naac: "A (CGPA 3.17)", deemed: 2003,
+      management: 'Pravara Medical Trust', exams: 'Conducted by the university (autonomous)',
+    },
+    programmes: ['mbbs', 'bds', 'bpt', 'bscn', 'bpharm', 'bams'],
+    seats: {
+      'I-MBBS': 200, 'II-MBBS': 200, 'III-MBBS': 200, 'IV-MBBS': 200,
+      'I-BDS': 100, 'II-BDS': 100, 'III-BDS': 100, 'IV-BDS': 100,
+      'I-BPT': 100, 'II-BPT': 100, 'III-BPT': 100, 'IV-BPT': 100,
+      'I-BSCN': 100, 'II-BSCN': 100, 'III-BSCN': 100, 'IV-BSCN': 100,
+      'I-BPHARM': 100, 'II-BPHARM': 100, 'III-BPHARM': 100, 'IV-BPHARM': 100,
+      'I-BAMS': 100, 'II-BAMS': 100, 'III-BAMS': 100,
+    },
+    idCardLayout: 'vertical',
+    feeDue: '2026-09-30',
+    feeSource: "university's 2026-27 admission notices",
+    // First-year fees payable at admission, as printed in the 2026-27 notices (eligibility fee = 5% of tuition, plus
+    // Rs. 1,000 registration). Hostel and mess are part of the printed totals for MBBS, BDS, BAMS and B.P.Th.
+    plans: [
+      {
+        course: 'I-MBBS', name: 'MBBS First Year 2026-27', total: 2154500,
+        items: [
+          ['Tuition Fees', 1900000], ['Caution Money', 5000], ['Eligibility Fees', 95000], ['Registration Charges', 1000],
+          ['Hostel Fees', 60000], ['Hostel Deposit', 25000], ['Mess Fees', 46500], ['Mess Advance', 500], ['Mess Membership', 3000],
+          ['Other Fees', 16500], ['Processing Fees', 2000],
+        ],
+      },
+      {
+        course: 'I-BDS', name: 'BDS First Year 2026-27', total: 551750,
+        items: [
+          ['Tuition Fees', 385000], ['Eligibility Fees', 19250], ['Registration Charges', 1000],
+          ['Hostel Fees', 60000], ['Hostel Deposit', 20000], ['Mess Fees', 46500], ['Mess Advance', 500], ['Mess Membership', 3000],
+          ['Other Fees', 14500], ['Processing Fees', 2000],
+        ],
+      },
+      {
+        course: 'I-BPT', name: 'B.P.Th. First Year 2026-27', total: 357250,
+        items: [
+          ['Tuition Fees', 195000], ['Eligibility Fees', 9750], ['Registration Charges', 1000],
+          ['Hostel Fees', 60000], ['Hostel Deposit', 25000], ['Mess Fees', 46500], ['Mess Deposit and Membership', 3500],
+          ['Other Fees', 11500], ['Deposit', 5000],
+        ],
+      },
+      {
+        course: 'I-BSCN', name: 'B.Sc. Nursing First Year 2026-27', total: 118500,
+        items: [['Tuition Fees', 100000], ['Eligibility Fees', 5000], ['Registration Charges', 1000], ['Other Fees', 7500], ['Deposit', 5000]],
+      },
+      {
+        course: 'I-BPHARM', name: 'B.Pharm First Year 2026-27', total: 102750,
+        items: [['Tuition Fees', 85000], ['Eligibility Fees', 4250], ['Registration Charges', 1000], ['Other Fees', 7500], ['Deposit', 5000]],
+      },
+      {
+        course: 'I-BAMS', name: 'BAMS First Year 2026-27', total: 678300,
+        items: [
+          ['Tuition Fees', 496000], ['Caution Money', 5000], ['Eligibility Fees', 24800], ['Registration Charges', 1000],
+          ['Hostel Fees', 60000], ['Hostel Deposit', 25000], ['Mess Advance', 46500], ['Mess Deposit and Membership', 3500],
+          ['Other Fees', 14500], ['Processing Fees', 2000],
+        ],
+      },
+    ],
+    categoryRules: [],
+    // Demo data: 60 made-up students in the first year of each course, 15 teachers and 4 office staff (SAMPLE-PR-...)
+    sample: {
+      tag: 'PR',
+      male: ['Aarav', 'Rohan', 'Omkar', 'Aditya', 'Sahil', 'Nikhil', 'Yash', 'Pranav', 'Siddharth', 'Aniket', 'Rahul', 'Vedant', 'Tejas', 'Harsh',
+        'Shubham', 'Kunal', 'Atharva', 'Gaurav', 'Dhruv', 'Ishaan', 'Akash', 'Mayur', 'Ronit', 'Saurabh', 'Varun', 'Sarthak', 'Prathamesh', 'Abhishek', 'Sumit', 'Ajinkya'],
+      female: ['Sneha', 'Priya', 'Neha', 'Sana', 'Riya', 'Tanvi', 'Pooja', 'Ashwini', 'Mrunal', 'Shruti', 'Anjali', 'Sakshi', 'Gauri', 'Rutuja', 'Janhavi',
+        'Isha', 'Prachi', 'Komal', 'Aishwarya', 'Vaishnavi', 'Nidhi', 'Pallavi', 'Megha', 'Ankita', 'Kajal', 'Aditi', 'Shravani', 'Dnyaneshwari', 'Samruddhi', 'Payal'],
+      classes: [['I-MBBS', 'MBB', 2008], ['I-BDS', 'BDS', 2008], ['I-BPT', 'BPT', 2008], ['I-BSCN', 'BSN', 2008], ['I-BPHARM', 'PHA', 2008], ['I-BAMS', 'BAM', 2008]],
+      last: ['Vikhe', 'Kulkarni', 'Pawar', 'Gholap', 'Jadhav', 'Shinde', 'Shaikh', 'Thorat', 'Joshi', 'More', 'Gaikwad', 'Kale', 'Patil',
+        'Dighe', 'Bhosale', 'Kamble', 'Kadam', 'Mane', 'Salunkhe', 'Kharde', 'Wagh', 'Chavan', 'Nair', 'Lahamge', 'Sawant', 'Khan', 'Rao',
+        'Deshmukh', 'Mehta', 'Tambe'],
+      staff: [
+        ['T01', 'Dr. Sunil Kadam', 'Professor', 'Anatomy'], ['T02', 'Dr. Meera Kulkarni', 'Associate Professor', 'Physiology'],
+        ['T03', 'Dr. Rahul Gholap', 'Assistant Professor', 'Biochemistry'], ['T04', 'Dr. Shilpa Deshmukh', 'Professor', 'Community Medicine'],
+        ['T05', 'Dr. Amit Thorat', 'Professor', 'Prosthodontics'], ['T06', 'Dr. Neha Joshi', 'Assistant Professor', 'Oral Pathology'],
+        ['T07', 'Dr. Kiran Pawar', 'Associate Professor', 'Physiotherapy'], ['T08', 'Dr. Pallavi Mane', 'Assistant Professor', 'Physiotherapy'],
+        ['T09', 'Sunita Kharde', 'Professor', 'Nursing'], ['T10', 'Rohini Dighe', 'Assistant Professor', 'Nursing'],
+        ['T11', 'Dr. Vishal Tambe', 'Associate Professor', 'Pharmaceutics'], ['T12', 'Dr. Asha Wagh', 'Assistant Professor', 'Pharmacology'],
+        ['T13', 'Dr. Ganesh Lahamge', 'Professor', 'Rachana Sharir'], ['T14', 'Dr. Swati Salunkhe', 'Assistant Professor', 'Kriya Sharir'],
+        ['T15', 'Vaishali Bhosale', 'Librarian', 'Central Library'],
+        ['O01', 'Prakash Gaikwad', 'Accounts Officer', 'Office', 'accountant'], ['O02', 'Sachin Chavan', 'Exam Coordinator', 'Office', 'exam_cell'],
+        ['O03', 'Manisha Shinde', 'Admission Clerk', 'Office', 'admission_officer'], ['O04', 'Dattatray More', 'Office Superintendent', 'Office'],
+      ],
+    },
   },
 };
 

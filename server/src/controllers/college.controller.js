@@ -1,5 +1,5 @@
 /**
- * A college's own sign-in page (for example /vidya-bhavan): its name, crest and colour, the institute code filled in,
+ * A college's own sign-in page (for example /vidya-bhavan or /pravara): its name, crest and colour, the institute code filled in,
  * and, only while its sample data is switched on, the one-click demo sign-ins. Offered only to institutes that have a
  * ready-made profile (config/collegePresets.js); every other code answers "not found".
  */
@@ -7,7 +7,7 @@ import { q, withTx } from '../db/pool.js';
 import { HttpError } from '../middleware/error.js';
 import { presetFor } from '../config/collegePresets.js';
 import { logoOf, readSetup } from '../services/setup.service.js';
-import { DEMO_LOGINS } from '../services/preset.service.js';
+import { demoLogins } from '../services/preset.service.js';
 
 async function tenantOf(code) {
   const c = String(code || '').trim().toLowerCase();
@@ -30,7 +30,7 @@ export async function collegePage(req, res) {
       // Only the sign-ins that really exist right now (the demo admin may have removed some)
       const { rows } = await q('select lower(login_id) as id from users where login_id ilike $1', ['SAMPLE-%']);
       const have = new Set(rows.map((r) => r.id));
-      logins = DEMO_LOGINS.filter((l) => have.has(l.id.toLowerCase()));
+      logins = demoLogins(p).filter((l) => have.has(l.id.toLowerCase()));
     }
     return {
       code: t.code, name: inst?.name || t.name, tagline: inst?.tagline || '', city: inst?.city || '',

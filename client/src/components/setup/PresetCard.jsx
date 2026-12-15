@@ -34,11 +34,7 @@ export default function PresetCard({ onDone }) {
   return (
     <Card title={`Ready-made for ${p.title}`} icon={Sparkles} className="preset-card">
       <FormError error={err} />
-      <p style={{ marginTop: 0 }}>
-        One click sets up the college the way it really runs: name, address, principal, logo and colour; SPPU degree classes
-        (B.Com, M.Com, DBFI) with seats; the 2026-27 fee plans from the college&apos;s own fee structure; freeship for
-        backward-class students; and vertical ID cards. Every screen can still be changed afterwards.
-      </p>
+      <p style={{ marginTop: 0 }}>{p.blurb}</p>
       <ul className="preset-card__plans">
         {p.plans.map((x) => <li key={x.course}><span>{x.name}</span><strong>{inr(x.total)}</strong></li>)}
       </ul>

@@ -18,6 +18,9 @@ export const H = 153; // 2.125in
 export const FORMATS = ['pvc', 'a4'];
 export const LAYOUTS = ['horizontal', 'vertical'];
 
+// The signing officer under the signature line: the institute's signatory title (Principal, Registrar), else Principal
+const signLabel = (institute) => String(institute.stamp?.signatoryTitle || institute.stamp?.signatory || 'Principal').slice(0, 24);
+
 function front(doc, x, y, { institute, card: c, term, brand }) {
   const BRAND = brand.color || DEFAULT_BRAND;
   const staff = c.holderType === 'employee';
@@ -86,7 +89,7 @@ function back(doc, x, y, { institute, card: c, verifyUrl }) {
   }
   doc.moveTo(10, H - 34).lineTo(W - 10, H - 34).lineWidth(0.5).stroke('#d1d5db');
   doc.fontSize(5.5).fillColor('#6b7280').text('This card remains the property of the institute and must be returned on leaving or on request. Report a lost card to the office at once.', 10, H - 29, { width: W - 20 });
-  doc.text('Principal', W - 70, H - 11, { width: 60, align: 'right' });
+  doc.text(signLabel(institute), W - 70, H - 11, { width: 60, align: 'right' });
   doc.restore();
 }
 
@@ -194,7 +197,7 @@ function backV(doc, x, y, { institute, card: c, brand, verifyUrl }) {
   doc.text([institute.address, institute.city].filter(Boolean).join(', ') || '-', 10, doc.y + 1, { width: VW - 20, height: 14, ellipsis: true });
   doc.text([institute.phone, institute.email].filter(Boolean).join('  ·  '), 10, doc.y + 1, { width: VW - 20, height: 8, ellipsis: true, lineBreak: false });
   doc.moveTo(VW - 70, VH - 30).lineTo(VW - 10, VH - 30).lineWidth(0.5).stroke('#9ca3af');
-  doc.fontSize(5.6).fillColor('#6b7280').text('Principal', VW - 70, VH - 27, { width: 60, align: 'center' });
+  doc.fontSize(5.6).fillColor('#6b7280').text(signLabel(institute), VW - 70, VH - 27, { width: 60, align: 'center' });
   doc.fontSize(5).text('Property of the institute. Return on leaving.', 10, VH - 13, { width: VW - 20, align: 'center' });
   doc.restore();
 }

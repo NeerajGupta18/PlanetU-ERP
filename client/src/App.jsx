@@ -139,6 +139,7 @@ export default function App() {
       {/* A college's own sign-in link: /college/<code>, and a short name for Vidya Bhavan's demo */}
       <Route path="/college/:college" element={<Login />} />
       <Route path="/vidya-bhavan" element={<Login college="vidya-bhavan" />} />
+      <Route path="/pravara" element={<Login college="pravara" />} />
 
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
