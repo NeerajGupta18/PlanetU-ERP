@@ -70,12 +70,25 @@ export const DEGREE_PROGRAMMES = {
   bba: { name: 'BBA', full: 'Bachelor of Business Administration', short: 'BBA', unaidedOnly: true },
   mcom: { name: 'M.Com', full: 'Master of Commerce', short: 'MCOM', years: 'pg', seats: 60 },
   dbfi: { name: 'DBFI', full: 'Diploma in Banking, Finance and Insurance', short: 'DBFI', years: 'one', seats: 60, unaidedOnly: true },
+  // Health sciences, used by ready-made profiles of medical universities (for example Pravara). They are not offered in
+  // the general setup list (`presetOnly`), and each runs for its own number of years with its own year names.
+  mbbs: { name: 'MBBS', full: 'Bachelor of Medicine and Bachelor of Surgery', short: 'MBBS', years: 'mbbs', seats: 200, unaidedOnly: true, presetOnly: true },
+  bds: { name: 'BDS', full: 'Bachelor of Dental Surgery', short: 'BDS', years: 'four', seats: 100, unaidedOnly: true, presetOnly: true },
+  bpt: { name: 'B.P.Th.', full: 'Bachelor of Physiotherapy', short: 'BPT', years: 'four', seats: 100, unaidedOnly: true, presetOnly: true },
+  bscn: { name: 'B.Sc. Nursing', full: 'Bachelor of Science in Nursing', short: 'BSCN', years: 'four', seats: 100, unaidedOnly: true, presetOnly: true },
+  bpharm: { name: 'B.Pharm', full: 'Bachelor of Pharmacy', short: 'BPHARM', years: 'four', seats: 100, unaidedOnly: true, presetOnly: true },
+  bams: { name: 'BAMS', full: 'Bachelor of Ayurvedic Medicine and Surgery', short: 'BAMS', years: 'prof3', seats: 100, unaidedOnly: true, presetOnly: true },
 };
 export const DEGREE_YEARS = [{ key: 'FY', name: 'FY' }, { key: 'SY', name: 'SY' }, { key: 'TY', name: 'TY' }];
 // Two-year postgraduate courses (M.Com: FY and SY, as Pune colleges name them) and one-year diplomas
 export const PG_YEARS = [{ key: 'FY', name: 'FY' }, { key: 'SY', name: 'SY' }];
 export const ONE_YEAR = [{ key: '', name: '' }];
-export const yearsOf = (p) => (p.years === 'pg' ? PG_YEARS : p.years === 'one' ? ONE_YEAR : DEGREE_YEARS);
+// Health sciences: four-year courses (First to Final Year), MBBS phases (NMC) and BAMS professional years (NCISM)
+export const FOUR_YEARS = [{ key: 'I', name: 'First Year' }, { key: 'II', name: 'Second Year' }, { key: 'III', name: 'Third Year' }, { key: 'IV', name: 'Final Year' }];
+export const MBBS_PHASES = [{ key: 'I', name: 'Phase I' }, { key: 'II', name: 'Phase II' }, { key: 'III', name: 'Phase III Part 1' }, { key: 'IV', name: 'Phase III Part 2' }];
+export const PROF_YEARS = [{ key: 'I', name: 'First Professional' }, { key: 'II', name: 'Second Professional' }, { key: 'III', name: 'Third Professional' }];
+const YEAR_SETS = { pg: PG_YEARS, one: ONE_YEAR, four: FOUR_YEARS, mbbs: MBBS_PHASES, prof3: PROF_YEARS };
+export const yearsOf = (p) => YEAR_SETS[p.years] || DEGREE_YEARS;
 
 /** A starting intake per class (one division of 120, as most Pune junior colleges run) that the college edits. */
 export const DEFAULT_SEATS = { junior: 120, degree: 120 };

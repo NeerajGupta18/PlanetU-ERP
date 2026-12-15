@@ -44,7 +44,7 @@ function initialCode() {
 }
 
 /**
- * The sign-in page. Opened at a college's own link (for example /vidya-bhavan, see App.jsx) it wears that college's
+ * The sign-in page. Opened at a college's own link (for example /vidya-bhavan or /pravara, see App.jsx) it wears that college's
  * crest, name and colour, fills in its institute code, and offers its one-click demo sign-ins while sample data is on.
  */
 export default function Login({ college: collegeProp }) {

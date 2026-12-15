@@ -27,7 +27,7 @@ export const structure = async (req, res) => res.json({
   // What the template offers, so the screen lists exactly what the server will create
   templates: {
     streams: Object.entries(JUNIOR_STREAMS).map(([key, s]) => ({ key, name: s.name, groups: s.groups.map((g) => g.name), compulsory: s.compulsory })),
-    programmes: Object.entries(DEGREE_PROGRAMMES).map(([key, p]) => ({ key, name: p.name, full: p.full, unaidedOnly: Boolean(p.unaidedOnly) })),
+    programmes: Object.entries(DEGREE_PROGRAMMES).filter(([, p]) => !p.presetOnly).map(([key, p]) => ({ key, name: p.name, full: p.full, unaidedOnly: Boolean(p.unaidedOnly) })),
     examBodies: EXAM_BODY_LABEL, sections: SECTION_LABEL,
   },
 });
