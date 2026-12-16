@@ -13,9 +13,11 @@
   <img src="https://img.shields.io/badge/PostgreSQL-16%20%2B%20RLS-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" />
   <img src="https://img.shields.io/badge/Auth-JWT%20%2B%20bcrypt-EC1C24?style=for-the-badge&logo=jsonwebtokens&logoColor=white" />
   <img src="https://img.shields.io/badge/Multi--tenant-SaaS-7C3AED?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Tests-667%20passing-2ea44f?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Tests-900%2B%20cases-2ea44f?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Apps-PWA%20%7C%20Android%20%7C%20iOS-0EA5E9?style=for-the-badge&logo=capacitor&logoColor=white" />
+  <img src="https://img.shields.io/badge/AI-assistants%20%2B%20approval%20inbox-F59E0B?style=for-the-badge" />
   <img src="https://img.shields.io/badge/Deploy-Render%20%7C%20Oracle%20Cloud-46E3B7?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/STATUS-PHASE%207-2ea44f?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/STATUS-COLLEGE%20PHASE%2010-2ea44f?style=for-the-badge" />
 </p>
 
 ---
@@ -40,6 +42,14 @@ operations (admissions, fees, library, assets), academics (attendance, exams, re
 subscription billing, and the learning platform with quizzes. An improvement round then added a grouped sidebar with
 quick search, a six-step admission wizard, a notice board and certificates. See *What's built* below.
 
+Since then the ERP has grown into a full campus system: **office modules** (leave, help desk, parent portal, hostel,
+transport, payroll, assignments, QR check-in, placement, visitor desk), **staff roles and role dashboards** with KPIs,
+**AI assistants** that only ever propose changes for a person to approve, and **installable apps** for Android and
+iPhone. The current plan, **PlanetU College (Phases 0 to 10)**, shapes it for real colleges: a simpler desk-first
+shell, a five-step setup with Pune college templates, CAP admissions and seat matrices, fee category rules and
+government shares, exam forms with hall tickets, an ID card desk with portrait cards, English / Marathi screens, and
+ready-made profiles for **Vidya Bhavan College of Commerce** and **Pravara Institute of Medical Sciences**.
+
 ---
 
 ## ✅ What's built
@@ -54,6 +64,10 @@ quick search, a six-step admission wizard, a notice board and certificates. See 
 | 6 | 👑 Super Admin · 🛠️ Admin | **Vendor billing** — plans and trials, recurring GST tax invoices, Razorpay payment, reminders, access pause for non-payment, revenue and receivables |
 | 7 | 🎓 Student · 👔 Faculty · 🛠️ Admin | **Learning platform** *(NPTEL / SWAYAM / in-house courses assigned for compulsory credits)* · **Quizzes** *(timed, auto-graded, scaled into internal marks)* · on-screen document viewer for admission review |
 | 8 | 🎨 Everyone | **Easier to use** — grouped, searchable sidebar · Ctrl + K quick search · breadcrumbs · in-app confirm / reason dialogs and toasts (no more browser popups) · tab kept in the URL · new admin, student and faculty dashboards |
+| 9 | 🏢 Office | **Leave** · **Help desk** *(grievances, anonymous feedback)* · **Parent portal** · **Hostel** · **Transport** · **Payroll** *(payslip PDFs)* · **Assignments** · **QR check-in** *(signed QR that changes every 10 s)* · **Placement** · **Visitor desk** |
+| 10 | 🧭 Everyone | **Staff roles** *(principal, head of department, accountant, admission officer, exam cell, librarian, warden, transport, placement, gate security)* · to-do lists · notification bell · approvals page · **role dashboards** with KPI comparisons and charts · *How to use* guide for every role |
+| 11 | 🤖 AI assistants | **Ask PlanetU** *(questions over the institute's own data, with a morning brief)* · **Fee follow-up** · **Attendance watch** · **Admissions helper** · **Setup fixer** · public **Support Help** chat. Assistants read through the same role checks and their only write is a *proposal* that a person approves in the approval inbox |
+| 12 | 📱 Apps | Installable web app · **Android APK** built by GitHub Actions · iPhone / Safari install support and an **iOS Capacitor** project · landing page with a 360° device viewer and demo form · parent consent and privacy page |
 | — | 🚀 Deployment | Render *(Blueprint)* and Oracle Cloud guides · backups and restore · feature-by-feature Git history |
 
 **Student vs. Admin data boundary:** a student only ever sees the institute's public profile
@@ -61,6 +75,28 @@ quick search, a six-step admission wizard, a notice board and certificates. See 
 beneficiary details and the institute stamp/signature are Admin-only — stripped server-side from
 the student API response, not just hidden in the UI, and the admin routes are behind
 `requireRole('admin')` so a student session gets a `403` if it tries to reach them directly.
+
+---
+
+## 🏫 PlanetU College (Phases 0 to 10)
+
+The current plan, one branch and one pull request per phase, shapes the ERP for real colleges.
+
+| Phase | What it added |
+|-------|---------------|
+| 0 · 1 | Clean base and a **simple desk-first shell** (desk menu, core modules, ID card desk) |
+| 2 | **Five-step setup wizard** with Pune junior and degree college templates: streams, sections, seats and subject groups |
+| 3 | **Admissions for colleges**: CAP list upload, subject groups by merit, seat matrix, admission letter, a three-step public form |
+| 4 | **Fees**: student category rules, government share, receipt series per section, receipt cancellation, no-dues certificate |
+| 5 | **Exam forms**: rounds (board, university or autonomous), eligibility from attendance and dues, exam fee, approval, seat numbers, **hall tickets with QR**, public check page |
+| 6 | **ID cards** for students and staff (PVC and A4 10-up), card register with reissue and cancel, QR check, **English / Marathi** switch for students and parents, user guides |
+| 7 | **Portrait ID cards**: a card shape per college, portrait PVC cards and 9-up A4 sheets |
+| 8 | Ready-made **Vidya Bhavan College of Commerce** profile: crest and colour, SPPU B.Com / M.Com / DBFI classes, 2026-27 fee plans, freeship rules, sample data |
+| 9 | Vidya Bhavan's own sign-in link (`/vidya-bhavan`) with crest and colour, one-click demo logins for every role, 360 sample students, 15 teachers, office staff and linked parents |
+| 10 | Ready-made **Pravara Institute of Medical Sciences** profile: sign-in link `/pravara`, MBBS / BDS / B.P.Th. / B.Sc. Nursing / B.Pharm / BAMS with every year, 2026-27 first-year fees, own (autonomous) exams, 360 sample students, staff and linked parents |
+
+Demo guides for the two college profiles: [`docs/guides/vidya-bhavan-demo.txt`](docs/guides/vidya-bhavan-demo.txt) and
+[`docs/guides/pravara-demo.txt`](docs/guides/pravara-demo.txt). Sample data is removed with *Sample data: off*.
 
 ---
 
@@ -92,7 +128,7 @@ tables, run `npm run db:migrate` instead.
 ### Tests
 
 ```bash
-npm test             # 667 tests against a real PostgreSQL (run db:setup first)
+npm test             # the full suite (900+ test cases) against a real PostgreSQL (run db:setup first)
 ```
 
 They cover tenant isolation, uploads, admissions, accounts and email, students and ID cards, fees, online payments
@@ -713,7 +749,7 @@ Every new module follows the same recipe, and gets multi-tenancy almost for free
    `config/menu.config.js` with its `module` (and `term` for tenant-specific labels).
 6. **Test:** add a case to `server/test/isolation.test.js` proving client A cannot reach client B's records.
 
-## Leave, grievances and parents
+## 🏢 Leave, grievances and parents
 
 **Leave.** The office sets up leave types (with a yearly allowance, or none for unlimited) and employees apply from
 *My leave*. Days are counted without Sundays and institute holidays, and a half day counts as 0.5. The office approves or
@@ -728,7 +764,7 @@ password is emailed) or uses *Invite all parents* to create accounts from guardi
 attendance, timetable, results, calendar, fees and notices, can pay fees and raise tickets, and switches between children
 from the top bar. Everything else is read-only. A parent's email must differ from any student or staff email.
 
-## Hostel, transport and payroll
+## 🏠 Hostel, transport and payroll
 
 **Hostel.** The office adds hostels (boys, girls or mixed, with an optional warden) and their rooms, entering room numbers
 as a list or range such as `101-110, 201`. Each room has a bed count and a monthly charge. Students are allotted a room
@@ -747,7 +783,7 @@ the days inside that month and skipping Sundays and holidays. A draft can be mad
 emails the staff and lets them open and download their payslip as a PDF. Payslips keep the amounts as they were at run
 time. Amounts are in rupees and the module records pay only; it does not pay anyone.
 
-## Assignments, QR check-in, placement and the installable app
+## 📚 Assignments, QR check-in, placement and the installable app
 
 **Assignments.** A teacher (or the office) sets work for a class and subject, with instructions, a due date, maximum marks,
 an optional section and an optional PDF or image attachment. It stays a draft until published. Students hand in a written
@@ -756,11 +792,13 @@ date is marked late, or refused if the teacher turned late work off. The teacher
 answer, gives marks and feedback, or sends it back to redo. Faculty can only manage assignments for the subjects they
 teach. Students are emailed when work is graded.
 
-**QR check-in.** On the attendance sheet for today's lecture, faculty press *Start check-in*. The screen shows a QR code and
-a 6-digit code that change every 30 seconds. Students open *Check in* on their phone and scan it (or type the code) and
-are marked present, or late after the number of minutes the teacher set. Five wrong codes lock a student out of that
-lecture, and the faculty can still change anyone on the sheet before submitting. The code proves the student has it in
-front of them; it does not prove where they are.
+**QR check-in** *(colleges and universities)*. On the attendance sheet for today's lecture, faculty press *Start check-in*
+and choose how long it stays open. The screen shows a QR code holding a **signed token that changes every 10 seconds**
+(not a link or a typed code). Students scan it with the **scanner inside the app** (a *Scan* button on the home screen,
+the bottom bar and the menu); a phone camera app or a photo of the screen is useless. Wrong tokens are counted per
+student. Optional safeguards: the classroom's location, and one phone marking several students is flagged for the
+teacher. The faculty can still change anyone on the sheet before submitting. The scan proves the student saw the live
+screen; the teacher still reviews and submits the sheet. Schools take one register a day instead and have no check-in.
 
 **Placement** *(colleges and universities)*. The placement cell keeps companies and drives: role, package, dates and who may
 apply (courses, minimum semester, minimum attendance). A drive is a draft until opened. Students see the drives, why they
@@ -772,7 +810,7 @@ average and highest package and the placement rate by course.
 opens like a phone app. Only the app shell is kept for offline use; records are always loaded live, so nothing from the
 past is shown. It is a web app, not a Play Store or App Store listing.
 
-## Visitor management
+## 🚪 Visitor management
 
 The gate desk logs everyone who comes in. The office adds a visitor either as *expected* (a visit date, and the staff member
 they are meeting) or as a *walk-in* who is checked in on the spot. Each visit gets a pass number (such as VIS00012), a purpose,
@@ -784,13 +822,14 @@ a visitor themselves from *My visitors*; they see and can cancel only their own,
 
 All planned modules are now built.
 
-## Colors and page layout
+## 🎨 Colors and page layout
 
-Every color has one meaning across the app, so a user can tell at a glance what needs doing:
+Colours follow the **Campus Navy & Brass** design system ([`design-system/planetu-campus-erp/MASTER.md`](design-system/planetu-campus-erp/MASTER.md)). Every colour has one meaning across the app, so a user can tell at a glance what needs doing:
 
 | Color | Meaning |
 |-------|---------|
-| PlanetU purple | the main button, the selected menu item, links |
+| Navy *(or the institute's own colour)* | the main button, the selected menu item, done steps |
+| Brass | the next step only: the "Next:" line and the step bar's Next button |
 | Green | done, paid, good |
 | Amber | needs attention soon |
 | Red | overdue, failed, a problem |
@@ -806,7 +845,7 @@ The **Fees** page opens on an *Overview*: collected this month (with today and l
 what falls due in the next 7 days, and the students with overdue fees, each with a link to their ledger. A charge shows as
 *Overdue* only once its due date has passed; before that it is *Not due yet*.
 
-## Navigation, notifications and approvals
+## 🧭 Navigation, notifications and approvals
 
 **Shorter menus.** Each role sees the pages it uses most at the top. Closely related pages share one menu item and
 switch with tabs at the top of the page: *Coursework* (assignments, quizzes, learning), *Attendance* (with QR check-in for
@@ -830,7 +869,7 @@ waiting. **Setup checklist:** a new institute's dashboard lists the steps before
 departments, courses, staff, timetable, fee structure, students, leave types), ticks each one off as it is done, and
 points to the next step. It can be hidden.
 
-## Staff roles and to-do lists
+## 👥 Staff roles and to-do lists
 
 **Staff roles.** Office staff sign in with their normal employee login. The admin gives them one or more roles under
 *Employees > Staff roles*, and their menu then shows the office pages of those roles and nothing else. Every call is
@@ -859,7 +898,7 @@ teaching department (`EMP007` to `EMP011` at the college, password `Employee@123
 overdue or due in the next 14 days, and library books to return. Faculty see lectures still to mark today, answers to
 grade, exam marks to enter, and students below 75% attendance in their subjects.
 
-## Role dashboards
+## 📊 Role dashboards
 
 Every role opens on a dashboard that says what needs doing. Each number has something to compare it with (the same
 weekday or week last time, the same days of last month, or the 75% minimum) and turns amber or red only when action is
@@ -880,7 +919,7 @@ The demo institutes now include about six weeks of marked attendance, five month
 library loans, so the charts and cards are not empty. Past attendance is topped up on each restart for the demo
 institutes only. To load the new demo data on Render once, set `DEMO_RESET_ON_START=true`, deploy, then remove it.
 
-## Testing and polish
+## 🧪 Testing and polish
 
 - **How to use.** Every role has a *How to use* page (in the menu and the user menu) with short steps for its everyday
   tasks and a "Go there" button for each. The guides live in `client/src/config/helpGuide.js`; each one says which
@@ -919,11 +958,13 @@ institutes only. To load the new demo data on Render once, set `DEMO_RESET_ON_ST
 
 ---
 
-<p align="center">Built with ☕ and 🧠 by <a href="https://github.com/NeerajGupta18">Neeraj Sudesh Gupta</a></p>
-
-## Install as an app (phone and computer)
+## 📱 Install as an app (phone and computer)
 
 The sign-in page offers the app in three ways: **Install** from the browser (Chrome/Edge on a computer or Android), **Add to Home Screen** steps on iPhone, and **Download Android app (APK)**.
 The APK is built by `.github/workflows/android-app.yml` (a thin Android wrapper in `android-app/` that opens the live site) and published as a GitHub release; the button appears once a release exists.
 Run it by hand from GitHub: Actions > Build Android app > Run workflow. If the site address changes, edit `android-app/capacitor.config.json`.
 Optional setting: `APK_URL` (download address; `off` hides the button).
+
+---
+
+<p align="center">Built with ☕ and 🧠 by <a href="https://github.com/NeerajGupta18">Neeraj Sudesh Gupta</a></p>
